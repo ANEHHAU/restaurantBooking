@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ốc Xuân Vinh - Menu</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { margin: 0; background: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .phone-frame { padding: 14px; border-radius: 50px; background: linear-gradient(145deg, #2a2a2a, #000); box-shadow: 0 20px 60px rgba(0,0,0,0.8); max-width: 100%; }
+        .phone { width: 402px; height: 874px; border-radius: 38px; overflow: hidden; background: #ff914d; display: flex; flex-direction: column; padding: 20px 15px; gap: 20px; }
+
+        /* === HEADER (giống hệt index, đã fix rơi nút) === */
+        .app-header {
+            height: 76px;
+            background: white;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+        .left { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; flex: 0 1 auto; min-width: 0; }
+        .logo { width: 32px; height: 32px; object-fit: contain; }
+        .title { font-weight: 600; font-size: 18px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+        .right { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+        .icon-btn {
+            border: none;
+            background: #f3f3f3;
+            padding: 6px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .icon-btn:hover { background: #e7e7e7; transform: translateY(-1px); }
+        .avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+        .avatar-box { position: relative; }
+        .avatar-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            min-width: 140px;
+            padding: 8px 0;
+            display: none;
+            z-index: 100;
+        }
+        .avatar-menu.show { display: block; }
+        .menu-item { padding: 10px 16px; font-size: 14px; cursor: pointer; color: #333; }
+        .menu-item:hover { background: #f0f0f0; }
+        .logout-item { color: #ff5e62; border-top: 1px solid #eee; margin-top: 4px; }
+
+        /* === MAIN CONTENT - MENU === */
+        .main-box {
+            flex: 1;
+            background: white;
+            border-radius: 40px;
+            overflow-y: auto;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 30px 0 15px;
+            color: #111;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .card {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+        }
+
+        .card-title {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .card-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* POPUP */
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        .popup-content {
+            background: white;
+            width: 85%;
+            max-width: 320px;     /* nhỏ lại */
+            border-radius: 22px;
+            overflow: hidden;
+            animation: fadeIn 0.25s ease;
+        }
+        .popup-content img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .popup-body {
+            padding: 20px;
+        }
+
+        .popup-body h2 {
+            margin: 0 0 10px;
+            font-size: 22px;
+        }
+
+        .close-btn {
+            margin-top: 15px;
+            background: #ff914d;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 500px) {
+            .phone { width: 320px; height: 700px; border-radius: 32px; padding: 16px 12px; }
+            .phone-frame { padding: 10px; border-radius: 40px; }
+            .app-header { height: 58px; padding: 0 10px; border-radius: 28px; }
+            .left { gap: 6px; }
+            .logo { width: 28px; height: 28px; }
+            .title { font-size: 15px; max-width: 90px; }
+            .right { gap: 4px; }
+            .icon-btn { padding: 5px 8px; font-size: 11px; border-radius: 10px; }
+            .avatar { width: 24px; height: 24px; }
+            .avatar-btn { padding: 4px; }
+            .main-box { padding: 16px; border-radius: 28px; }
+            .grid { gap: 12px; }
+            .card img { height: 140px; }
+            .section-title { font-size: 20px; margin: 25px 0 12px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="phone-frame">
+    <div class="phone">
+
+        <!-- HEADER giống hệt index -->
+        <div class="app-header">
+            <div class="left" onclick="changeScreen('home.html')">
+                <img src="logo.png" class="logo" alt="Logo" onerror="this.src='https://via.placeholder.com/34?text=Logo';">
+                <span class="title" id="headerTitle">Ốc Xuân Vinh</span>
+            </div>
+
+            <div class="right">
+                <button class="icon-btn" onclick="changeScreen('menu.html')">Menu</button>
+                <button class="icon-btn" onclick="goBooking()">Đặt bàn</button>
+
+                <div class="avatar-box">
+                    <button class="icon-btn avatar-btn" onclick="toggleAvatarMenu()">
+                        <img src="avatar.jpg" class="avatar" alt="Avatar" onerror="this.src='https://via.placeholder.com/28?text=AV';">
+                    </button>
+
+                    <div class="avatar-menu" id="avatarMenu">
+                        <div class="menu-item" onclick="goToProfile()">Xem hồ sơ</div>
+                        <div class="menu-item logout-item" onclick="logout()">Đăng xuất</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NỘI DUNG MENU -->
+        <div class="main-box">
+
+            <div class="section-title">🐌 Món Ốc</div>
+            <div class="grid">
+                <div class="card" onclick="showDetail(this,'Ốc Hương Bơ Tỏi','4.8⭐','500g - 2 người','Ốc hương xào bơ tỏi thơm lừng','180.000đ')">
+                    <img src="oc1.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ốc Hương Bơ Tỏi</div>
+                    <div class="card-info"><span>🔥 1.2k</span><span>180k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Ốc Len Xào Dừa','4.9⭐','500g - 2-3 người','Béo ngậy nước cốt dừa','190.000đ')">
+                    <img src="oc2.webp">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ốc Len</div>
+                    <div class="card-info"><span>🔥 1.5k</span><span>190k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Ốc Móng Tay Xào Me','4.7⭐','450g - 2 người','Chua ngọt đậm đà','160.000đ')">
+                    <img src="oc3.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ốc Móng Tay</div>
+                    <div class="card-info"><span>🔥 980</span><span>160k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Ốc Giác Hấp Gừng','4.6⭐','600g - 3 người','Thanh vị tự nhiên','200.000đ')">
+                    <img src="oc4.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ốc Giác Hấp</div>
+                    <div class="card-info"><span>🔥 850</span><span>200k</span></div>
+                </div>
+            </div>
+
+            <div class="section-title">🦪 Món Ngao</div>
+            <div class="grid">
+                <!-- Các card ngao giữ nguyên như cũ -->
+                <div class="card" onclick="showDetail(this,'Ngao Hấp Sả','4.8⭐','600g - 2-3 người','Thơm mùi sả','150.000đ')">
+                    <img src="ngao1.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ngao Hấp Sả</div>
+                    <div class="card-info"><span>🔥 1.1k</span><span>150k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Ngao Xào Bơ Tỏi','4.7⭐','500g - 2 người','Đậm vị béo thơm','170.000đ')">
+                    <img src="ngao3.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ngao Bơ Tỏi</div>
+                    <div class="card-info"><span>🔥 900</span><span>170k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Ngao Xào Me','4.9⭐','500g - 2 người','Chua cay hấp dẫn','165.000đ')">
+                    <img src="ngao2.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ngao Xào Me</div>
+                    <div class="card-info"><span>🔥 1.3k</span><span>165k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Ngao Nướng Mỡ Hành','4.8⭐','550g - 3 người','Thơm béo mỡ hành','180.000đ')">
+                    <img src="ngao4.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Ngao Nướng</div>
+                    <div class="card-info"><span>🔥 780</span><span>180k</span></div>
+                </div>
+            </div>
+
+            <div class="section-title">🍟 Món Phụ</div>
+            <div class="grid">
+                <!-- Các card phụ giữ nguyên -->
+                <div class="card" onclick="showDetail(this,'Chân Gà Sả Tắc','4.9⭐','400g - 2 người','Chua cay giòn sật','120.000đ')">
+                    <img src="phu1.png">
+                    <div class="overlay"></div>
+                    <div class="card-title">Chân Gà Sả Tắc</div>
+                    <div class="card-info"><span>🔥 2k</span><span>120k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Nghêu Hấp Thái','4.8⭐','500g - 2-3 người','Cay nồng đậm vị','170.000đ')">
+                    <img src="phu2.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Nghêu Hấp Thái</div>
+                    <div class="card-info"><span>🔥 950</span><span>170k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Sò Lông Nướng','4.7⭐','500g - 2 người','Nướng mỡ hành thơm','180.000đ')">
+                    <img src="phu3.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Sò Lông</div>
+                    <div class="card-info"><span>🔥 860</span><span>180k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Tôm Nướng Muối Ớt','4.9⭐','600g - 3 người','Cay nhẹ hấp dẫn','220.000đ')">
+                    <img src="phu4.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Tôm Nướng</div>
+                    <div class="card-info"><span>🔥 1.4k</span><span>220k</span></div>
+                </div>
+            </div>
+
+            <div class="section-title">🥤 Đồ Uống</div>
+            <div class="grid">
+                <!-- Các card đồ uống giữ nguyên -->
+                <div class="card" onclick="showDetail(this,'Trà Đào Cam Sả','4.7⭐','1 ly','Giải nhiệt mát lạnh','45.000đ')">
+                    <img src="drink1.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Trà Đào</div>
+                    <div class="card-info"><span>🔥 700</span><span>45k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Nước Mía Tắc','4.5⭐','1 ly','Ngọt thanh tự nhiên','30.000đ')">
+                    <img src="drink2.webp">
+                    <div class="overlay"></div>
+                    <div class="card-title">Nước Mía</div>
+                    <div class="card-info"><span>🔥 1.1k</span><span>30k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Trà Tắc','4.6⭐','1 ly','Chua nhẹ dễ uống','35.000đ')">
+                    <img src="drink3.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Trà Tắc</div>
+                    <div class="card-info"><span>🔥 650</span><span>35k</span></div>
+                </div>
+
+                <div class="card" onclick="showDetail(this,'Coca Cola','4.4⭐','1 lon','Có gas mát lạnh','25.000đ')">
+                    <img src="drink4.jpg">
+                    <div class="overlay"></div>
+                    <div class="card-title">Coca</div>
+                    <div class="card-info"><span>🔥 900</span><span>25k</span></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- POPUP (giữ nguyên) -->
+<div class="popup" id="popup">
+    <div class="popup-content">
+        <img id="popupImg">
+        <div class="popup-body">
+            <h2 id="popupName"></h2>
+            <p><b>Đánh giá:</b> <span id="popupRate"></span></p>
+            <p><b>Định lượng:</b> <span id="popupSize"></span></p>
+            <p id="popupDesc"></p>
+            <p><b>Giá:</b> <span id="popupPrice"></span></p>
+            <button class="close-btn" onclick="closePopup()">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // === Header logic (giống index) ===
+    const headerTitle = document.getElementById("headerTitle");
+
+    function loadHeader() {
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        if (user && user.name) {
+            headerTitle.innerText = "Hi ! " + user.name;
+        } else {
+            headerTitle.innerText = "Ốc Xuân Vinh";
+        }
+    }
+
+    function toggleAvatarMenu() {
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        if (!user) {
+            changeScreen("auth.html");
+            return;
+        }
+        const menu = document.getElementById("avatarMenu");
+        menu.classList.toggle("show");
+    }
+
+    document.addEventListener("click", function(e) {
+        const avatarBox = document.querySelector(".avatar-box");
+        if (!avatarBox.contains(e.target)) {
+            const menu = document.getElementById("avatarMenu");
+            if (menu) menu.classList.remove("show");
+        }
+    });
+
+    function changeScreen(url) {
+        if (!url) return;
+        window.location.href = url;
+    }
+
+    function goBooking() {
+        changeScreen("booking.html");
+    }
+
+    function goToProfile() {
+        changeScreen("profile.html");
+    }
+
+    function logout() {
+        localStorage.removeItem("currentUser");
+        changeScreen("home.html");
+    }
+
+    // === Popup logic (giữ nguyên) ===
+    function showDetail(card, name, rate, size, desc, price) {
+        let imgSrc = card.querySelector("img").src;
+        document.getElementById("popup").style.display = "flex";
+        document.getElementById("popupName").innerText = name;
+        document.getElementById("popupRate").innerText = rate;
+        document.getElementById("popupSize").innerText = size;
+        document.getElementById("popupDesc").innerText = desc;
+        document.getElementById("popupPrice").innerText = price;
+        document.getElementById("popupImg").src = imgSrc;
+    }
+
+    function closePopup() {
+        document.getElementById("popup").style.display = "none";
+    }
+
+    // Load trang
+    window.onload = function() {
+        loadHeader();
+    };
+</script>
+
+</body>
+</html>
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="vi">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <title>Menu - Ốc Xuân Vinh</title>-->
+
+<!--    <style>-->
+<!--        body{-->
+<!--            margin:0;-->
+<!--            font-family:Arial;-->
+<!--            background:#fff;-->
+<!--        }-->
+
+<!--        /* ===== CONTAINER ===== */-->
+<!--        .container{-->
+<!--            padding:20px;-->
+<!--        }-->
+
+<!--        /* ===== SECTION TITLE ===== */-->
+<!--        .section-title{-->
+<!--            font-size:20px;-->
+<!--            font-weight:bold;-->
+<!--            margin:30px 0 15px;-->
+<!--        }-->
+
+<!--        /* ===== GRID 2 CỘT DỌC ===== */-->
+<!--        .grid{-->
+<!--            display:grid;-->
+<!--            grid-template-columns:repeat(2,1fr);-->
+<!--            gap:15px;-->
+<!--        }-->
+
+<!--        /* ===== CARD ===== */-->
+<!--        .card{-->
+<!--            position:relative;-->
+<!--            border-radius:20px;-->
+<!--            overflow:hidden;-->
+<!--            cursor:pointer;-->
+<!--        }-->
+
+<!--        .card img{-->
+<!--            width:100%;-->
+<!--            height:170px;-->
+<!--            object-fit:cover;-->
+<!--            display:block;-->
+<!--        }-->
+
+<!--        /* overlay tối */-->
+<!--        .overlay{-->
+<!--            position:absolute;-->
+<!--            inset:0;-->
+<!--            background:linear-gradient(to top,rgba(0,0,0,0.7),transparent);-->
+<!--        }-->
+
+<!--        /* tên món */-->
+<!--        .card-title{-->
+<!--            position:absolute;-->
+<!--            top:10px;-->
+<!--            left:10px;-->
+<!--            color:white;-->
+<!--            font-weight:bold;-->
+<!--            font-size:14px;-->
+<!--        }-->
+
+<!--        /* lượt bán + giá */-->
+<!--        .card-info{-->
+<!--            position:absolute;-->
+<!--            bottom:10px;-->
+<!--            left:10px;-->
+<!--            right:10px;-->
+<!--            display:flex;-->
+<!--            justify-content:space-between;-->
+<!--            color:white;-->
+<!--            font-size:13px;-->
+<!--            font-weight:bold;-->
+<!--        }-->
+
+<!--        /* ===== POPUP ===== */-->
+<!--        .popup{-->
+<!--            position:fixed;-->
+<!--            inset:0;-->
+<!--            background:rgba(0,0,0,0.6);-->
+<!--            display:none;-->
+<!--            justify-content:center;-->
+<!--            align-items:center;-->
+<!--            padding:20px;-->
+<!--            z-index:999;-->
+<!--        }-->
+
+<!--        .popup-content{-->
+<!--            background:white;-->
+<!--            width:100%;-->
+<!--            max-width:400px;-->
+<!--            border-radius:25px;-->
+<!--            overflow:hidden;-->
+<!--            animation:fadeIn .3s ease;-->
+<!--        }-->
+
+<!--        .popup-content img{-->
+<!--            width:100%;-->
+<!--            height:200px;-->
+<!--            object-fit:cover;-->
+<!--        }-->
+
+<!--        .popup-body{-->
+<!--            padding:20px;-->
+<!--        }-->
+
+<!--        .popup-body h2{-->
+<!--            margin:0 0 10px;-->
+<!--        }-->
+
+<!--        .close-btn{-->
+<!--            margin-top:15px;-->
+<!--            background:#ff914d;-->
+<!--            border:none;-->
+<!--            padding:10px;-->
+<!--            width:100%;-->
+<!--            border-radius:10px;-->
+<!--            color:white;-->
+<!--            font-weight:bold;-->
+<!--            cursor:pointer;-->
+<!--        }-->
+
+<!--        @keyframes fadeIn{-->
+<!--            from{transform:scale(.9);opacity:0}-->
+<!--            to{transform:scale(1);opacity:1}-->
+<!--        }-->
+<!--    </style>-->
+<!--</head>-->
+
+<!--<body>-->
+
+<!--<div class="container">-->
+
+<!--    &lt;!&ndash; ===== MÓN ỐC ===== &ndash;&gt;-->
+<!--    <div class="section-title">🦐 Món Ốc</div>-->
+<!--    <div class="grid">-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ốc Hương Bơ Tỏi','4.8⭐','500g - 2 người','Ốc hương xào bơ tỏi thơm lừng','180.000đ')">-->
+<!--            <img src="oc1.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ốc Hương Bơ Tỏi</div>-->
+<!--            <div class="card-info"><span>🔥 1.2k</span><span>180k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ốc Len Xào Dừa','4.9⭐','500g - 2-3 người','Béo ngậy nước cốt dừa','190.000đ')">-->
+<!--            <img src="oc2.webp">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ốc Len</div>-->
+<!--            <div class="card-info"><span>🔥 1.5k</span><span>190k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ốc Móng Tay Xào Me','4.7⭐','450g - 2 người','Chua ngọt đậm đà','160.000đ')">-->
+<!--            <img src="oc3.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ốc Móng Tay</div>-->
+<!--            <div class="card-info"><span>🔥 980</span><span>160k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ốc Giác Hấp Gừng','4.6⭐','600g - 3 người','Thanh vị tự nhiên','200.000đ')">-->
+<!--            <img src="oc4.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ốc Giác Hấp</div>-->
+<!--            <div class="card-info"><span>🔥 850</span><span>200k</span></div>-->
+<!--        </div>-->
+
+<!--    </div>-->
+
+<!--    &lt;!&ndash; ===== MÓN NGAO ===== &ndash;&gt;-->
+<!--    <div class="section-title">🐚 Món Ngao</div>-->
+<!--    <div class="grid">-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ngao Hấp Sả','4.8⭐','600g - 2-3 người','Thơm mùi sả','150.000đ')">-->
+<!--            <img src="ngao1.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ngao Hấp Sả</div>-->
+<!--            <div class="card-info"><span>🔥 1.1k</span><span>150k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ngao Xào Bơ Tỏi','4.7⭐','500g - 2 người','Đậm vị béo thơm','170.000đ')">-->
+<!--            <img src="ngao3.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ngao Bơ Tỏi</div>-->
+<!--            <div class="card-info"><span>🔥 900</span><span>170k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ngao Xào Me','4.9⭐','500g - 2 người','Chua cay hấp dẫn','165.000đ')">-->
+<!--            <img src="ngao2.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ngao Xào Me</div>-->
+<!--            <div class="card-info"><span>🔥 1.3k</span><span>165k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Ngao Nướng Mỡ Hành','4.8⭐','550g - 3 người','Thơm béo mỡ hành','180.000đ')">-->
+<!--            <img src="ngao4.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Ngao Nướng</div>-->
+<!--            <div class="card-info"><span>🔥 780</span><span>180k</span></div>-->
+<!--        </div>-->
+
+<!--    </div>-->
+
+<!--    &lt;!&ndash; ===== MÓN PHỤ ===== &ndash;&gt;-->
+<!--    <div class="section-title">🍗 Món Phụ</div>-->
+<!--    <div class="grid">-->
+
+<!--        <div class="card" onclick="showDetail(this,'Chân Gà Sả Tắc','4.9⭐','400g - 2 người','Chua cay giòn sật','120.000đ')">-->
+<!--            <img src="phu1.png">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Chân Gà Sả Tắc</div>-->
+<!--            <div class="card-info"><span>🔥 2k</span><span>120k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Nghêu Hấp Thái','4.8⭐','500g - 2-3 người','Cay nồng đậm vị','170.000đ')">-->
+<!--            <img src="phu2.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Nghêu Hấp Thái</div>-->
+<!--            <div class="card-info"><span>🔥 950</span><span>170k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Sò Lông Nướng','4.7⭐','500g - 2 người','Nướng mỡ hành thơm','180.000đ')">-->
+<!--            <img src="phu3.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Sò Lông</div>-->
+<!--            <div class="card-info"><span>🔥 860</span><span>180k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Tôm Nướng Muối Ớt','4.9⭐','600g - 3 người','Cay nhẹ hấp dẫn','220.000đ')">-->
+<!--            <img src="phu4.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Tôm Nướng</div>-->
+<!--            <div class="card-info"><span>🔥 1.4k</span><span>220k</span></div>-->
+<!--        </div>-->
+
+<!--    </div>-->
+
+<!--    &lt;!&ndash; ===== ĐỒ UỐNG ===== &ndash;&gt;-->
+<!--    <div class="section-title">🥤 Đồ Uống</div>-->
+<!--    <div class="grid">-->
+
+<!--        <div class="card" onclick="showDetail(this,'Trà Đào Cam Sả','4.7⭐','1 ly','Giải nhiệt mát lạnh','45.000đ')">-->
+<!--            <img src="drink1.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Trà Đào</div>-->
+<!--            <div class="card-info"><span>🔥 700</span><span>45k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Nước Mía Tắc','4.5⭐','1 ly','Ngọt thanh tự nhiên','30.000đ')">-->
+<!--            <img src="drink2.webp">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Nước Mía</div>-->
+<!--            <div class="card-info"><span>🔥 1.1k</span><span>30k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Trà Tắc','4.6⭐','1 ly','Chua nhẹ dễ uống','35.000đ')">-->
+<!--            <img src="drink3.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Trà Tắc</div>-->
+<!--            <div class="card-info"><span>🔥 650</span><span>35k</span></div>-->
+<!--        </div>-->
+
+<!--        <div class="card" onclick="showDetail(this,'Coca Cola','4.4⭐','1 lon','Có gas mát lạnh','25.000đ')">-->
+<!--            <img src="drink4.jpg">-->
+<!--            <div class="overlay"></div>-->
+<!--            <div class="card-title">Coca</div>-->
+<!--            <div class="card-info"><span>🔥 900</span><span>25k</span></div>-->
+<!--        </div>-->
+
+<!--    </div>-->
+
+
+<!--</div>-->
+
+<!--&lt;!&ndash; ===== POPUP ===== &ndash;&gt;-->
+<!--<div class="popup" id="popup">-->
+<!--    <div class="popup-content">-->
+<!--        <img id="popupImg">-->
+<!--        <div class="popup-body">-->
+<!--            <h2 id="popupName"></h2>-->
+<!--            <p><b>Đánh giá:</b> <span id="popupRate"></span></p>-->
+<!--            <p><b>Định lượng:</b> <span id="popupSize"></span></p>-->
+<!--            <p id="popupDesc"></p>-->
+<!--            <p><b>Giá:</b> <span id="popupPrice"></span></p>-->
+<!--            <button class="close-btn" onclick="closePopup()">Đóng</button>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+
+
+
+<!--<script>-->
+<!--    function showDetail(card,name,rate,size,desc,price){-->
+
+<!--        // Lấy ảnh trực tiếp từ card được click-->
+<!--        let imgSrc = card.querySelector("img").src;-->
+
+<!--        document.getElementById("popup").style.display="flex";-->
+<!--        document.getElementById("popupName").innerText=name;-->
+<!--        document.getElementById("popupRate").innerText=rate;-->
+<!--        document.getElementById("popupSize").innerText=size;-->
+<!--        document.getElementById("popupDesc").innerText=desc;-->
+<!--        document.getElementById("popupPrice").innerText=price;-->
+<!--        document.getElementById("popupImg").src=imgSrc;-->
+<!--    }-->
+
+<!--    function closePopup(){-->
+<!--        document.getElementById("popup").style.display="none";-->
+<!--    }-->
+<!--</script>-->
+
+<!--</body>-->
+<!--</html>-->

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ốc Xuân Vinh - Hồ sơ</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      background:#1a1a1a;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    }
+    .phone-frame{
+      padding:14px;
+      border-radius:50px;
+      background:linear-gradient(145deg,#2a2a2a,#000);
+      box-shadow:0 20px 60px rgba(0,0,0,0.8);
+    }
+    .phone{
+      width:402px;
+      height:874px;
+      border-radius:38px;
+      overflow:hidden;
+      background:#ff914d;
+      display:flex;
+      flex-direction:column;
+      padding:20px 15px;
+      gap:20px;
+    }
+    .app-header{
+      height:76px;
+      background:white;
+      border-radius:50px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:0 28px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+    .left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:34px;
+      height:34px;
+      object-fit:contain;
+    }
+    .title{
+      font-weight:600;
+      font-size:19px;
+      color:#111;
+    }
+    .right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .icon-btn{
+      border:none;
+      background:#f3f3f3;
+      padding:10px 16px;
+      border-radius:14px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:500;
+      transition:all 0.2s ease;
+    }
+    .icon-btn:hover{
+      background:#e7e7e7;
+      transform:translateY(-1px);
+    }
+    .avatar-box{
+      position:relative;
+    }
+    .avatar{
+      width:28px;
+      height:28px;
+      border-radius:50%;
+      object-fit:cover;
+      cursor:pointer;
+    }
+    .logout{
+      position:absolute;
+      top:45px;
+      right:0;
+      background:white;
+      padding:8px 14px;
+      border-radius:10px;
+      box-shadow:0 5px 15px rgba(0,0,0,0.2);
+      font-size:13px;
+      display:none;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .avatar-box:hover .logout{
+      display:block;
+    }
+    /* MAIN CONTENT */
+    .main-box{
+      flex:1;
+      background:white;
+      border-radius:40px;
+      padding:25px;
+      overflow-y:auto;
+    }
+    /* PROFILE */
+    .profile{
+      text-align:center;
+    }
+    .profile img{
+      width:90px;
+      height:90px;
+      border-radius:50%;
+      margin-bottom:20px;
+      object-fit:cover;
+    }
+    .info{
+      margin:10px 0;
+      font-size:15px;
+      color:#333;
+    }
+    .box{
+      margin-top:25px;
+      padding:18px;
+      background:#f5f5f5;
+      border-radius:16px;
+      text-align:center;
+    }
+    .box strong{
+      display:block;
+      margin-bottom:8px;
+      font-size:16px;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="phone">
+    <!-- HEADER (chỉ một dòng) -->
+    <div class="app-header">
+      <div class="left">
+        <img src="logo.png" class="logo" alt="Logo" onerror="this.src='https://via.placeholder.com/34?text=Logo';">
+        <span class="title" id="greeting">Hi !</span>
+      </div>
+      <div class="right">
+        <button class="icon-btn">Menu</button>
+        <button class="icon-btn">Đặt bàn</button>
+        <div class="avatar-box">
+          <img src="avatar.jpg" class="avatar" alt="Avatar" onerror="this.src='https://via.placeholder.com/28?text=AV';">
+          <div class="logout" onclick="logout()">Đăng xuất</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NỘI DUNG HỒ SƠ -->
+    <div class="main-box">
+      <div class="profile">
+        <img src="avatar.jpg" alt="Avatar" onerror="this.src='https://via.placeholder.com/90?text=User';">
+        <div class="info" id="name">Tên: Đang tải...</div>
+        <div class="info" id="phone">SĐT: Đang tải...</div>
+        <div class="info" id="email">Email: Đang tải...</div>
+
+        <div class="box">
+          <strong>Tổng số đơn</strong>
+          <p>0</p>
+        </div>
+
+        <div class="box">
+          <strong>Lịch sử hóa đơn thành công</strong>
+          <p>(Tạm thời để trống)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function logout() {
+    localStorage.removeItem("currentUser");
+    window.location.href = "auth.html";  // hoặc "login.html" nếu tên file khác
+  }
+
+  function loadUser() {
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+    if (!user) {
+      window.location.href = "auth.html";  // chuyển về trang đăng nhập nếu chưa login
+      return;
+    }
+
+    // Header greeting
+    document.getElementById("greeting").innerText = "Hi ! " + (user.name || "Khách hàng");
+
+    // Profile info
+    document.getElementById("name").innerText   = "Tên: " + (user.name || "Chưa cập nhật");
+    document.getElementById("phone").innerText  = "SĐT: " + (user.phone || "Chưa cập nhật");
+    document.getElementById("email").innerText  = "Email: " + (user.email || "Chưa cập nhật");
+  }
+
+  // Load ngay khi trang mở
+  window.onload = loadUser;
+</script>
+</body>
+</html>

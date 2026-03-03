@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Đặt bàn - Ốc Xuân Vinh</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, sans-serif;
+            color: #222;
+        }
+
+        .phone-frame {
+            padding: 14px;
+            border-radius: 50px;
+            background: linear-gradient(145deg, #2a2a2a, #000);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .phone {
+            width: 402px;
+            height: 874px;
+            border-radius: 38px;
+            overflow: hidden;
+            background: #f8f9fa;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: 60px;
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+        .header-title { font-size: 17px; font-weight: 600; }
+        .header-actions { display: flex; gap: 10px; }
+        .btn-action {
+            background: #81c784;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(129,199,132,0.4);
+        }
+
+        .btn-action1 {
+            background: #5AC8FA;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(90,200,250,0.4);
+        }
+
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 140px;
+            display: none; /* Ẩn main */
+        }
+
+        .cart-bar {
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            border-top: 1px solid #ddd;
+            padding: 12px 16px;
+            box-shadow: 0 -3px 12px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            display: none; /* Ẩn cart bar */
+            z-index: 20;
+        }
+
+        .btn-call-staff {
+            display: none; /* Ẩn nút gọi nhân viên */
+        }
+
+        /* Popup styles */
+        .popup-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .popup-card {
+            background: white;
+            width: 340px;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            animation: popupSlide 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-origin: center;
+            margin: 20px;
+        }
+
+        @keyframes popupSlide {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) translateY(100px);
+            }
+            70% {
+                transform: scale(1.05) translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .popup-header {
+            background: linear-gradient(135deg, #FF416C, #FF4B2B);
+            padding: 30px 24px 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .popup-icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 45px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            animation: iconPop 0.6s ease 0.2s both;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        @keyframes iconPop {
+            0% {
+                transform: scale(0);
+            }
+            80% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .popup-title {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+        }
+
+        .popup-subtitle {
+            color: rgba(255,255,255,0.95);
+            font-size: 15px;
+            font-weight: 300;
+        }
+
+        .popup-body {
+            padding: 24px;
+            text-align: center;
+        }
+
+        .popup-message {
+            font-size: 16px;
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 28px;
+            padding: 0 12px;
+        }
+
+        .popup-message strong {
+            color: #FF416C;
+            font-size: 20px;
+            display: block;
+            margin-top: 12px;
+            font-weight: 700;
+        }
+
+        .popup-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .popup-decoration span {
+            width: 10px;
+            height: 10px;
+            background: #FF416C;
+            border-radius: 50%;
+            animation: dotPulse 1.5s ease infinite;
+        }
+
+        .popup-decoration span:nth-child(2) {
+            animation-delay: 0.2s;
+            background: #FF4B2B;
+        }
+
+        .popup-decoration span:nth-child(3) {
+            animation-delay: 0.4s;
+            background: #FF8E53;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.8);
+                opacity: 1;
+            }
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .popup-btn {
+            flex: 1;
+            padding: 16px 10px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .popup-btn.skip {
+            background: #f1f3f4;
+            color: #555;
+            border: 1px solid #e0e0e0;
+        }
+
+        .popup-btn.skip:hover {
+            background: #e5e7e9;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .popup-btn.book {
+            background: linear-gradient(135deg, #FF416C, #FF4B2B);
+            color: white;
+            box-shadow: 0 10px 20px rgba(255,65,108,0.3);
+        }
+
+        .popup-btn.book:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(255,65,108,0.5);
+        }
+        .logout-item {
+            color: #ff5e62;
+            border-top: 1px solid #eee;
+            margin-top: 4px;
+        }
+        .outside-home-btn{
+            position: fixed;
+            left: 30px;
+            padding: 14px 22px;
+            border: none;
+            border-radius: 14px;
+            background: #ffffff;
+            color: #111;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: 0.2s;
+            z-index: 10000;
+        }
+        .btn1{
+            top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<button class="outside-home-btn btn1" onclick="window.location.href='index.html'">
+    ⬅ Màn hình chính
+</button>
+
+<div class="phone-frame">
+    <div class="phone">
+        <div class="header">
+            <div class="header-title">Xin chào HẬU | B5👋</div>
+            <div class="header-actions">
+                <button class="btn-action">Trạng thái</button>
+                <button class="btn-action1">Thanh toán</button>
+            </div>
+        </div>
+
+        <!-- Main content bị ẩn hoàn toàn -->
+        <div class="main">
+            <!-- Nội dung menu đã bị ẩn -->
+        </div>
+
+        <!-- Cart bar bị ẩn hoàn toàn -->
+        <div class="cart-bar">
+            <div class="cart-summary">
+                <span class="total-label">Tổng tạm tính</span>
+                <span class="total-value" id="totalValue">0đ</span>
+            </div>
+            <button class="btn-detail-order">Xem chi tiết đơn (0)</button>
+        </div>
+
+        <!-- Popup luôn hiển thị -->
+        <div class="popup-overlay">
+            <div class="popup-card">
+                <div class="popup-header">
+                    <div class="popup-icon">🍽️</div>
+                    <div class="popup-title">Đặt bàn trước</div>
+                    <div class="popup-subtitle">Trải nghiệm tốt hơn</div>
+                </div>
+                <div class="popup-body">
+                    <div class="popup-decoration">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="popup-message">
+                        Vui lòng đặt bàn trước khi xem thực đơn và gọi món!
+                        <strong>Ốc Xuân Vinh</strong>
+                    </div>
+                    <div class="popup-buttons">
+                        <button class="popup-btn skip" onclick="handleSkip()">Quay lại</button>
+                        <button class="popup-btn book" onclick="handleBooking()">Đặt bàn ngay</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Hàm xử lý khi chọn Quay lại
+    function handleSkip() {
+        window.location.href = 'index.html';
+    }
+
+    // Hàm xử lý khi chọn Đặt bàn
+    function handleBooking() {
+        // Kiểm tra trạng thái đăng nhập
+        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+
+        if (isLoggedIn) {
+            window.location.href = 'booking.html';
+        } else {
+            window.location.href = 'auth.html';
+        }
+    }
+
+    // Format tiền (giữ lại để dùng sau này)
+    function formatMoney(n) {
+        return n.toLocaleString('vi-VN') + 'đ';
+    }
+
+    // Khởi tạo tổng tiền mặc định
+    document.getElementById('totalValue').textContent = formatMoney(0);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ốc Xuân Vinh</title>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+
+        body{
+            background:#1a1a1a;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+        }
+
+        .phone-frame{
+            padding:14px;
+            border-radius:50px;
+            background:linear-gradient(145deg,#2a2a2a,#000);
+            box-shadow:0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .phone{
+            width:402px;
+            height:874px;
+            border-radius:38px;
+            overflow:hidden;
+            position:relative;
+            background:url("zaloMainScreen.jpg") center/cover no-repeat;
+        }
+
+        /* ===== ICON QR ===== */
+        .qr-icon{
+            position:absolute;
+            top:48px;      /* cách viền trên */
+            right:48px;    /* sát phải */
+            cursor:pointer;
+            transition:0.2s;
+        }
+
+        .qr-icon img{
+            width:38px;
+            height:38px;
+            object-fit:contain; /* không bóp ảnh */
+        }
+
+        .qr-icon:hover{
+            transform:scale(1.1);
+        }
+
+        /* ===== NÚT NGOÀI ===== */
+        .outside-home-btn{
+            position:fixed;
+            left:30px;
+            padding:14px 22px;
+            border:none;
+            border-radius:14px;
+            background:#ffffff;
+            color:#111;
+            font-size:14px;
+            font-weight:600;
+            cursor:pointer;
+            box-shadow:0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn1{ top:30px; }
+        .btn2{ top:90px; }
+    </style>
+</head>
+
+<body>
+
+<button class="outside-home-btn btn1" onclick="goHomeOutside()">⬅ Màn hình chính</button>
+<button class="outside-home-btn btn2" onclick="goBookingApp()">⬅ Quay lại ứng dụng đặt bàn</button>
+
+<div class="phone-frame">
+    <div class="phone">
+
+        <!-- ICON QUÉT QR -->
+        <div class="qr-icon" onclick="goQR()">
+            <img src="qrScanLogo.jpg" alt="QR Scan">
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function goHomeOutside(){
+        window.location.href="indexMainScreen.html";
+    }
+
+    function goBookingApp(){
+        window.location.href="index.html";
+    }
+
+    function goQR(){
+        window.location.href="scanningIndex.html";
+    }
+</script>
+
+</body>
+</html>

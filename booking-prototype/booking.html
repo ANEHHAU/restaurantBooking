@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ốc Xuân Vinh - Đặt bàn</title>
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      margin:0;
+      background:#1a1a1a;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    }
+
+    .phone-frame{
+      padding:14px;
+      border-radius:50px;
+      background:linear-gradient(145deg,#2a2a2a,#000);
+      box-shadow:0 20px 60px rgba(0,0,0,0.8);
+      max-width:100%;
+    }
+
+    .phone{
+      width:402px;
+      height:874px;
+      border-radius:38px;
+      overflow:hidden;
+      background:#ff914d;
+      display:flex;
+      flex-direction:column;
+      padding:20px 15px;
+      gap:20px;
+    }
+
+    /* ===== HEADER GIỮ NGUYÊN ===== */
+    .app-header {
+      height:76px;
+      background:white;
+      border-radius:50px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:0 20px;
+    }
+
+    .left { display:flex; align-items:center; gap:12px; cursor:pointer; }
+    .logo { width:34px; height:34px; object-fit:contain; }
+    .title { font-weight:600; font-size:19px; }
+
+    .right { display:flex; align-items:center; gap:8px; }
+
+    .icon-btn {
+      border:none;
+      background:#f3f3f3;
+      padding:10px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .avatar { width:28px; height:28px; border-radius:50%; }
+
+    .avatar-box { position:relative; }
+
+    .avatar-menu {
+      position:absolute;
+      top:50px;
+      right:0;
+      background:white;
+      border-radius:12px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.2);
+      min-width:140px;
+      padding:8px 0;
+      display:none;
+    }
+
+    .avatar-menu.show { display:block; }
+
+    .menu-item {
+      padding:10px 16px;
+      font-size:14px;
+      cursor:pointer;
+    }
+
+    .logout-item {
+      color:#ff5e62;
+      border-top:1px solid #eee;
+    }
+
+    /* ===== CONTENT ===== */
+
+    .main-box {
+      flex:1;
+      background:white;
+      border-radius:40px;
+      overflow-y:auto;
+      padding:24px 20px;
+    }
+
+    h2 { text-align:center; margin-bottom:16px; }
+    .customer-name { text-align:center; margin-bottom:20px; }
+
+    input {
+      width:100%;
+      margin-bottom:16px;
+      padding:14px;
+      border:1px solid #ddd;
+      border-radius:12px;
+      font-size:16px;
+    }
+
+    button {
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      font-size:16px;
+      font-weight:600;
+      margin-top:12px;
+    }
+
+    .btn-primary {
+      background:#ccc;
+      color:white;
+      cursor:not-allowed;
+    }
+
+    .btn-primary.active {
+      background:#ff5e62;
+      cursor:pointer;
+    }
+
+    .btn-secondary {
+      background:#f0f0f0;
+    }
+
+    h3 { margin:20px 0 10px; }
+
+    .time-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+    }
+
+    .time-card {
+      border:1px solid #ddd;
+      padding:10px;
+      border-radius:10px;
+      text-align:center;
+      background:#fafafa;
+      cursor:pointer;
+    }
+
+    .time-card.selected {
+      border:2px solid #4caf50;
+      background:#e8f5e9;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="phone-frame">
+  <div class="phone">
+
+    <!-- ===== HEADER NGUYÊN BẢN ===== -->
+    <div class="app-header">
+      <div class="left" onclick="changeScreen('home.html')">
+        <img src="logo.png" class="logo">
+        <span class="title" id="headerTitle">Ốc Xuân Vinh</span>
+      </div>
+
+      <div class="right">
+        <button class="icon-btn" onclick="changeScreen('menu.html')">Menu</button>
+        <button class="icon-btn" onclick="goBooking()">Đặt bàn</button>
+
+        <div class="avatar-box">
+          <button class="icon-btn" onclick="toggleAvatarMenu()">
+            <img src="avatar.jpg" class="avatar">
+          </button>
+
+          <div class="avatar-menu" id="avatarMenu">
+            <div class="menu-item" onclick="goToProfile()">Xem hồ sơ</div>
+            <div class="menu-item logout-item" onclick="logout()">Đăng xuất</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NỘI DUNG ===== -->
+
+    <div class="main-box">
+
+      <h2>Đặt Bàn</h2>
+
+      <p class="customer-name">
+        <b>Khách hàng:</b>
+        <span id="customerName">Chưa đăng nhập</span>
+      </p>
+
+      <input type="number" id="guests" placeholder="Số khách" min="1">
+      <input type="date" id="date">
+      <input id="note" placeholder="Ghi chú (không bắt buộc)">
+
+      <h3>Chọn khung giờ</h3>
+      <div class="time-grid" id="timeGrid"></div>
+
+      <button id="confirmBtn" class="btn-primary" disabled>
+        Vui lòng nhập đầy đủ thông tin
+      </button>
+
+      <button class="btn-secondary" onclick="changeScreen('home.html')">Quay lại</button>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedTime=null;
+
+  const guestsInput=document.getElementById("guests");
+  const dateInput=document.getElementById("date");
+  const confirmBtn=document.getElementById("confirmBtn");
+
+  /* ===== HEADER LOGIC GIỮ NGUYÊN ===== */
+  function loadHeader(){
+    const user=JSON.parse(localStorage.getItem("currentUser"));
+    if(user && user.name){
+      document.getElementById("headerTitle").innerText="Hi ! "+user.name;
+      document.getElementById("customerName").innerText=user.name;
+    }
+  }
+
+  function toggleAvatarMenu(){
+    const menu=document.getElementById("avatarMenu");
+    menu.classList.toggle("show");
+  }
+
+  function changeScreen(url){ window.location.href=url; }
+  function goBooking(){}
+  function goToProfile(){ changeScreen("profile.html"); }
+  function logout(){ localStorage.removeItem("currentUser"); changeScreen("home.html"); }
+
+  document.addEventListener("click",function(e){
+    const avatarBox=document.querySelector(".avatar-box");
+    if(!avatarBox.contains(e.target)){
+      document.getElementById("avatarMenu").classList.remove("show");
+    }
+  });
+
+  /* ===== BOOKING LOGIC ===== */
+
+  window.onload=function(){
+    loadHeader();
+    const today=new Date().toISOString().split("T")[0];
+    dateInput.min=today;
+    generateTimeSlots();
+  };
+
+  dateInput.addEventListener("change",()=>{
+    selectedTime=null;
+    generateTimeSlots();
+    updateConfirmButton();
+  });
+
+  guestsInput.addEventListener("input",updateConfirmButton);
+
+  function generateTimeSlots(){
+    const grid=document.getElementById("timeGrid");
+    grid.innerHTML="";
+
+    const selectedDate=dateInput.value;
+    const now=new Date();
+    const todayStr=now.toISOString().split("T")[0];
+
+    for(let h=8;h<=21;h++){
+      for(let m=0;m<60;m+=30){
+        if(h===21 && m>0) continue;
+
+        let timeStr=(h<10?"0"+h:h)+":"+(m===0?"00":"30");
+
+        if(selectedDate===todayStr){
+          let timeDate=new Date(selectedDate+"T"+timeStr);
+          if(timeDate <= new Date(now.getTime()+60*60*1000)) continue;
+        }
+
+        let card=document.createElement("div");
+        card.className="time-card";
+        card.innerText=timeStr;
+
+        card.onclick=function(){
+          document.querySelectorAll(".time-card")
+                  .forEach(c=>c.classList.remove("selected"));
+          card.classList.add("selected");
+          selectedTime=timeStr;
+          updateConfirmButton();
+        };
+
+        grid.appendChild(card);
+      }
+    }
+  }
+
+  function updateConfirmButton(){
+    if(guestsInput.value && dateInput.value && selectedTime){
+      confirmBtn.disabled=false;
+      confirmBtn.classList.add("active");
+      confirmBtn.innerText="Xác nhận đặt bàn";
+    }else{
+      confirmBtn.disabled=true;
+      confirmBtn.classList.remove("active");
+      confirmBtn.innerText="Vui lòng nhập đầy đủ thông tin";
+    }
+  }
+
+  confirmBtn.onclick=function(){
+    if(confirmBtn.disabled) return;
+
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+    const bookingData = {
+      id: "BK" + Date.now(),
+      customer: JSON.parse(localStorage.getItem("currentUser"))?.name || "Khách",
+      phone: JSON.parse(localStorage.getItem("currentUser"))?.phone || "",
+      email: JSON.parse(localStorage.getItem("currentUser"))?.email || "",
+      guests: guestsInput.value,
+      date: dateInput.value,
+      time: selectedTime,
+      note: document.getElementById("note").value || ""
+    };
+    localStorage.setItem("lastBooking",JSON.stringify(bookingData));
+    changeScreen("qrConfirmBooking.html");
+  };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ốc Xuân Vinh</title>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+
+        body{
+            background:#1a1a1a;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+        }
+
+        .phone-frame{
+            padding:14px;
+            border-radius:50px;
+            background:linear-gradient(145deg,#2a2a2a,#000);
+            box-shadow:0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .phone{
+            width:402px;
+            height:874px;
+            border-radius:38px;
+            overflow:hidden;
+            position:relative;
+            background:url("phoneMainScreen.jpg") center/cover no-repeat;
+        }
+
+        /* ===== APP ICON CHUNG ===== */
+        .app{
+            position:absolute;
+            text-align:center;
+            cursor:pointer;
+        }
+
+        .app img{
+            width:90px;
+            height:110px;
+            border-radius:20px;
+        }
+
+        .app span{
+            display:block;
+            margin-top:6px;
+            font-size:14px;
+            color:white;
+        }
+
+        /* ===== ZALO (giữa màn hình) ===== */
+        .zalo{
+            top:458px;
+            left:215px;
+        }
+
+        /* ===== SAFARI (bên trái dưới) ===== */
+        .safari{
+            bottom:275px;
+            left:96px;
+        }
+
+
+
+        /* ===== NÚT NGOÀI ===== */
+        .outside-home-btn{
+            position:fixed;
+            left:30px;
+            padding:14px 22px;
+            border:none;
+            border-radius:14px;
+            background:#ffffff;
+            color:#111;
+            font-size:14px;
+            font-weight:600;
+            cursor:pointer;
+            box-shadow:0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn1{ top:30px; }
+        .btn2{ top:90px; }
+    </style>
+</head>
+
+<body>
+
+<button class="outside-home-btn btn1" onclick="goHomeOutside()">⬅ Màn hình chính</button>
+<button class="outside-home-btn btn2" onclick="goBookingApp()">⬅ Quay lại ứng dụng đặt bàn</button>
+
+<div class="phone-frame">
+    <div class="phone">
+
+        <!-- ZALO -->
+        <div class="app zalo" onclick="goZalo()">
+            <div style="position:relative;">
+                <img src="zaloLogo.jpg">
+
+            </div>
+            <span>Zalo</span>
+        </div>
+
+        <!-- SAFARI -->
+        <div class="app safari" onclick="goSafari()">
+            <img src="safariLogo.jpg">
+            <span>Safari</span>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function goHomeOutside(){
+        window.location.href="indexMainScreen.html";
+    }
+
+    function goBookingApp(){
+        window.location.href="index.html";
+    }
+
+    function goZalo(){
+        window.location.href="indexZalo.html";
+    }
+
+    function goSafari(){
+        window.location.href="index.html";
+    }
+</script>
+
+</body>
+</html>

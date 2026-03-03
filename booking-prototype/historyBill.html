@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử hóa đơn - Ốc Xuân Vinh</title>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+
+        body{
+            background:#1a1a1a;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+        }
+
+        .phone-frame{
+            padding:14px;
+            border-radius:50px;
+            background:linear-gradient(145deg,#2a2a2a,#000);
+            box-shadow:0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .phone{
+            width:402px;
+            height:874px;
+            border-radius:38px;
+            overflow:hidden;
+            background:#ff914d;
+            display:flex;
+            flex-direction:column;
+            padding:20px 15px;
+            gap:20px;
+        }
+
+        /* ===== HEADER (GIỮ NGUYÊN) ===== */
+        .app-header{
+            height:76px;
+            background:white;
+            border-radius:50px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 20px;
+            box-shadow:0 6px 18px rgba(0,0,0,0.08);
+        }
+
+        .left{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            cursor:pointer;
+        }
+
+        .logo{
+            width:34px;
+            height:34px;
+            object-fit:contain;
+        }
+
+        .title{
+            font-weight:600;
+            font-size:19px;
+            color:#111;
+        }
+
+        .right{
+            display:flex;
+            align-items:center;
+            gap:8px;
+        }
+
+        .icon-btn{
+            border:none;
+            background:#f3f3f3;
+            padding:10px 14px;
+            border-radius:14px;
+            cursor:pointer;
+            font-size:14px;
+            font-weight:500;
+        }
+
+        .icon-btn:hover{background:#e7e7e7}
+
+        /* ===== MAIN CONTENT MỚI ===== */
+        .main-box{
+            flex:1;
+            background:white;
+            border-radius:40px;
+            padding:20px;
+            overflow-y:auto;
+        }
+
+        .bill{
+            border-bottom:1px solid #eee;
+            padding:15px 0;
+        }
+
+        .bill-top{
+            font-weight:600;
+            margin-bottom:6px;
+        }
+
+        .bill-items{
+            font-size:14px;
+            color:#444;
+            margin-bottom:6px;
+        }
+
+        .total{
+            font-weight:600;
+            color:#e67e22;
+        }
+
+        /* ===== AVATAR ===== */
+        .avatar{
+            width:28px;
+            height:28px;
+            border-radius:50%;
+            object-fit:cover;
+        }
+
+        .avatar-box{
+            position:relative;
+        }
+
+        .avatar-menu{
+            position:absolute;
+            top:50px;
+            right:0;
+            background:white;
+            border-radius:12px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.2);
+            min-width:140px;
+            padding:8px 0;
+            display:none;
+            z-index:100;
+        }
+
+        .avatar-menu.show{
+            display:block;
+        }
+
+        .menu-item{
+            padding:10px 16px;
+            font-size:14px;
+            cursor:pointer;
+        }
+
+        .menu-item:hover{
+            background:#f0f0f0;
+        }
+
+        .logout-item{
+            color:#ff5e62;
+            border-top:1px solid #eee;
+            margin-top:4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="phone-frame">
+    <div class="phone">
+
+        <!-- ===== HEADER GIỮ NGUYÊN ===== -->
+        <div class="app-header">
+            <div class="left" onclick="goHome()">
+                <img src="logo.png" class="logo">
+                <span class="title">Lịch sử hóa đơn</span>
+            </div>
+
+            <div class="right">
+                <button class="icon-btn" onclick="goMenu()">Menu</button>
+                <button class="icon-btn" onclick="goBooking()">Đặt bàn</button>
+
+                <div class="avatar-box">
+                    <button class="icon-btn" onclick="toggleAvatarMenu()">
+                        <img src="avatar.jpg" class="avatar">
+                    </button>
+
+                    <div class="avatar-menu" id="avatarMenu">
+                        <div class="menu-item" onclick="goToProfile()">Xem hồ sơ</div>
+                        <div class="menu-item logout-item" onclick="logout()">Đăng xuất</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== NỘI DUNG ĐÃ ĐỔI ===== -->
+        <div class="main-box" id="billContainer">
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const allDishes = [
+        {name:"Ốc Hương Bơ Tỏi", price:180000},
+        {name:"Ốc Len Xào Dừa", price:190000},
+        {name:"Ngao Hấp Sả", price:150000},
+        {name:"Tôm Nướng Muối Ớt", price:220000},
+        {name:"Trà Đào Cam Sả", price:45000},
+        {name:"Coca Cola", price:25000}
+    ];
+
+    const bills = [
+        {
+            time:"01/03/2026 19:30",
+            people:4,
+            items:[
+                {name:"Ốc Hương Bơ Tỏi", qty:2},
+                {name:"Trà Đào Cam Sả", qty:3}
+            ]
+        },
+        {
+            time:"27/02/2026 18:00",
+            people:2,
+            items:[
+                {name:"Ngao Hấp Sả", qty:1},
+                {name:"Coca Cola", qty:2}
+            ]
+        }
+    ];
+
+    function getPrice(name){
+        return allDishes.find(d=>d.name===name)?.price || 0;
+    }
+
+    function renderBills(){
+        const container=document.getElementById("billContainer");
+        container.innerHTML="";
+
+        bills.forEach(bill=>{
+            let total=0;
+            let itemsText="";
+
+            bill.items.forEach(item=>{
+                const price=getPrice(item.name);
+                total+=price*item.qty;
+                itemsText+=`${item.name} x${item.qty}; `;
+            });
+
+            container.innerHTML+=`
+        <div class="bill">
+            <div class="bill-top">${bill.time} | ${bill.people} người</div>
+            <div class="bill-items">${itemsText}</div>
+            <div class="total">Tổng tiền: ${total.toLocaleString()}đ</div>
+        </div>
+        `;
+        });
+    }
+
+    renderBills();
+
+    /* HEADER SCRIPT GIỮ NGUYÊN */
+    function toggleAvatarMenu(){
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        if(!user){
+            window.location.href="auth.html";
+            return;
+        }
+        document.getElementById("avatarMenu").classList.toggle("show");
+    }
+
+    function goToProfile(){ window.location.href="profile.html"; }
+    function logout(){
+        localStorage.removeItem("currentUser");
+        window.location.href="index.html";
+    }
+    function goHome(){ window.location.href="index.html"; }
+    function goMenu(){ window.location.href="menu.html"; }
+    function goBooking(){ window.location.href="booking.html"; }
+</script>
+
+</body>
+</html>

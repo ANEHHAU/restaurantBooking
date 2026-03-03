@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ - Ốc Xuân Vinh</title>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+
+    body{
+      background:#1a1a1a;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    }
+
+    .phone-frame{
+      padding:14px;
+      border-radius:50px;
+      background:linear-gradient(145deg,#2a2a2a,#000);
+      box-shadow:0 20px 60px rgba(0,0,0,0.8);
+    }
+
+    .phone{
+      width:402px;
+      height:874px;
+      border-radius:38px;
+      overflow:hidden;
+      background:#ff914d; /* BG CAM ĐÚNG FILE */
+      display:flex;
+      flex-direction:column;
+      padding:20px 15px;
+      gap:20px;
+    }
+
+    /* ===== HEADER GIỐNG FILE GỐC ===== */
+    .app-header{
+      height:76px;
+      background:white;
+      border-radius:50px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:0 20px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    .left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      cursor:pointer;
+    }
+
+    .logo{
+      width:34px;
+      height:34px;
+      object-fit:contain;
+    }
+
+    .title{
+      font-weight:600;
+      font-size:19px;
+      color:#111;
+    }
+
+    .right{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .icon-btn{
+      border:none;
+      background:#f3f3f3;
+      padding:10px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:500;
+    }
+
+    .icon-btn:hover{background:#e7e7e7}
+
+    .avatar{
+      width:28px;
+      height:28px;
+      border-radius:50%;
+      object-fit:cover;
+    }
+
+    /* ===== MAIN PROFILE ===== */
+    .main-box{
+      flex:1;
+      background:white;
+      border-radius:40px;
+      padding:25px;
+      overflow-y:auto;
+      text-align:center;
+    }
+
+    .profile-avatar{
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      object-fit:cover;
+      margin-bottom:15px;
+    }
+
+    .info{
+      margin:10px 0;
+      font-size:14px;
+      text-align:left;
+    }
+
+    .btn{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:18px;
+      font-weight:600;
+      margin-top:15px;
+      cursor:pointer;
+    }
+
+    .logout-btn{background:#ff5e62;color:white}
+    .back-btn{background:#3498db;color:white}
+  </style>
+</head>
+
+<body>
+
+<div class="phone-frame">
+  <div class="phone">
+
+    <!-- HEADER -->
+    <div class="app-header">
+      <div class="left" onclick="goHome()">
+        <img src="logo.png" class="logo">
+        <span class="title" id="headerTitle">Ốc Xuân Vinh</span>
+      </div>
+
+      <div class="right">
+        <button class="icon-btn" onclick="goMenu()">Menu</button>
+        <button class="icon-btn" onclick="goBooking()">Đặt bàn</button>
+        <button class="icon-btn" onclick="logout()">
+          <img src="avatar.jpg" class="avatar">
+        </button>
+      </div>
+    </div>
+
+    <!-- PROFILE CONTENT -->
+    <div class="main-box">
+
+      <img src="avatar.jpg" class="profile-avatar"
+           onerror="this.src='https://via.placeholder.com/120?text=User';">
+
+      <h2 id="greeting">Xin chào!</h2>
+
+      <div class="info" id="name"><strong>Tên:</strong> Đang tải...</div>
+      <div class="info" id="phone"><strong>SĐT:</strong> Đang tải...</div>
+      <div class="info" id="email"><strong>Email:</strong> Đang tải...</div>
+
+      <button class="btn logout-btn" onclick="logout()">Đăng xuất</button>
+      <button class="btn back-btn" onclick="goHome()">Quay về trang chính</button>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function goHome(){ window.location.href="index.html"; }
+  function goMenu(){ window.location.href="menu.html"; }
+  function goBooking(){
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+    window.location.href = user ? "booking.html" : "auth.html";
+  }
+
+  function logout(){
+    localStorage.removeItem("currentUser");
+    window.location.href="index.html";
+  }
+
+  function loadUser(){
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+    if(!user){
+      window.location.href="auth.html";
+      return;
+    }
+
+    document.getElementById("headerTitle").innerText="Hi ! "+(user.name||"bạn");
+    document.getElementById("greeting").innerText="Xin chào "+(user.name||"bạn")+"!";
+    document.getElementById("name").innerHTML="<strong>Tên:</strong> "+(user.name||"Chưa cập nhật");
+    document.getElementById("phone").innerHTML="<strong>SĐT:</strong> "+(user.phone||"Chưa cập nhật");
+    document.getElementById("email").innerHTML="<strong>Email:</strong> "+(user.email||"Chưa cập nhật");
+  }
+
+  window.onload=loadUser;
+</script>
+
+</body>
+</html>

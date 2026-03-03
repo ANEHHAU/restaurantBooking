@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Menu - Ốc Xuân Vinh</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: #1a1a1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #222;
+    }
+
+    .phone-frame {
+      padding: 14px;
+      border-radius: 50px;
+      background: linear-gradient(145deg, #2a2a2a, #000);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+
+    .phone {
+      width: 402px;
+      height: 874px;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #f8f9fa;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      height: 60px;
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      z-index: 10;
+    }
+    .header-title { font-size: 17px; font-weight: 600; }
+    .header-actions { display: flex; gap: 10px; }
+    .btn-action {
+      background: #81c784; /* xanh dương lá nhạt */
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(129,199,132,0.4);
+    }
+
+    .btn-action1 {
+      background: #5AC8FA; /* xanh dương nhạt */
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(90,200,250,0.4);
+    }
+
+    .btn-call-staff {
+      position: absolute;
+      bottom: 100px;
+      right: 16px;
+      background: #ff4d4f;
+      color: #fff;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(255,77,79,0.3);
+      z-index: 900;
+      cursor: pointer;
+    }
+
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 140px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 24px 0 12px;
+      color: #d32f2f;
+    }
+    .menu-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .menu-card {
+      display: flex;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .menu-card img {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+    }
+    .menu-detail {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .menu-name {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+    .menu-desc {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+    .menu-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 8px;
+    }
+    .menu-portion { flex: 1; }
+    .menu-hot {
+      background: #ff7a7c;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(255,122,124,0.4);
+    }
+    .menu-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e65100;
+    }
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #ccc;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 20px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .qty-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .qty-num { min-width: 28px; text-align: center; font-weight: 600; font-size: 15px; }
+
+    .cart-bar {
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      padding: 12px 16px;
+      box-shadow: 0 -3px 12px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+      display: none;
+      z-index: 20;
+    }
+    .cart-bar.visible { display: block; }
+    .cart-summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .total-label { font-size: 15px; font-weight: 600; }
+    .total-value { font-size: 18px; font-weight: 700; color: #e65100; }
+    .btn-detail-order {
+      background: #2196f3;
+      color: #fff;
+      border: none;
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modal chung */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 92%;
+      max-width: 340px;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      padding: 0;
+    }
+    .modal-head {
+      background: #f5f5f5;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 600;
+      border-bottom: 1px solid #eee;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      max-height: 60vh;
+    }
+    .ordered-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+      align-items: center;
+    }
+    .ordered-item img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .ordered-info {
+      flex: 1;
+      text-align: left;
+      position: relative;
+    }
+    .ordered-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .ordered-price-qty {
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .ordered-total {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      color: #e65100;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .grand-total {
+      font-size: 18px;
+      font-weight: 700;
+      color: #e65100;
+      text-align: right;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+    }
+    .modal-foot {
+      padding: 16px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-modal {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary { background: #9e9e9e; color: #fff; }
+    .btn-primary { background: #4caf50; color: #fff; }
+
+    /* Bottom sheet trạng thái */
+    .sheet {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      transform: translateY(100%);
+      transition: transform 0.35s ease;
+      z-index: 1500;
+      max-height: 80%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+    }
+    .sheet.visible { transform: translateY(0); }
+    .sheet-head {
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 600;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-total {
+      padding: 0 16px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #e65100;
+      text-align: center;
+    }
+    .sheet-close { font-size: 28px; cursor: pointer; color: #888; }
+    .sheet-content { padding: 16px; overflow-y: auto; flex: 1; }
+
+    .history-item {
+      display: flex;
+      background: #f9f9f9;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      gap: 12px;
+      align-items: flex-start;
+      position: relative;
+    }
+    .history-img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .history-info {
+      flex: 1;
+    }
+    .history-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .history-price-qty {
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .history-total {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      color: #e65100;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .history-status {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: #fff;
+    }
+    .status-pending { background: #9e9e9e; }
+    .status-doing { background: #ff9800; }
+    .status-done { background: #4caf50; }
+    .status-cancel { background: #f44336; }
+    .history-time {
+      font-size: 12px;
+      color: #777;
+      margin-top: 4px;
+    }
+
+
+
+    .outside-home-btn{
+      position: fixed;
+
+      left: 30px;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #111;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      transition: 0.2s;
+    }
+    .btn1{
+      top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<button class="outside-home-btn btn1" onclick="goHomeOutside()">
+  ⬅ Màn hình chính
+</button>
+
+
+
+
+
+<div class="phone-frame">
+  <div class="phone">
+
+    <div class="header">
+      <div class="header-title">Xin chào HẬU | B5👋</div>
+      <div class="header-actions">
+        <button class="btn-action" onclick="showStatusSheet()">Trạng thái</button>
+        <button class="btn-action1" onclick="confirmPaymentStart()">Thanh toán</button>
+      </div>
+    </div>
+
+    <div class="btn-call-staff" onclick="showNotifyModal('Đã gọi nhân viên, vui lòng đợi trong giây lát!')">🛎</div>
+
+    <div class="main">
+      <div class="section-title">🐌 Món Ốc</div>
+      <div class="menu-list" id="ocList"></div>
+
+      <div class="section-title">🦪 Món Ngao</div>
+      <div class="menu-list" id="ngaoList"></div>
+
+      <div class="section-title">🍟 Món Phụ</div>
+      <div class="menu-list" id="phuList"></div>
+
+      <div class="section-title">🥤 Đồ Uống</div>
+      <div class="menu-list" id="drinkList"></div>
+    </div>
+
+    <div class="cart-bar" id="cartBar">
+      <div class="cart-summary">
+        <span class="total-label">Tổng tiền:</span>
+        <span class="total-value" id="totalValue">0đ</span>
+      </div>
+      <button class="btn-detail-order" onclick="showOrderModal()">Chi tiết đơn hàng</button>
+    </div>
+
+    <!-- Modal chi tiết đơn hàng -->
+    <div class="modal-overlay" id="orderModal">
+      <div class="modal-box">
+        <div class="modal-head">Đơn hàng của bạn</div>
+        <div class="modal-body" id="orderList"></div>
+        <div class="modal-foot">
+          <button class="btn-modal btn-secondary" onclick="document.getElementById('orderModal').classList.remove('show')">Đóng</button>
+          <button class="btn-modal btn-primary" id="confirmOrderBtn" onclick="confirmOrder()">Gọi món</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom sheet trạng thái -->
+    <div class="sheet" id="statusSheet">
+      <div class="sheet-head">
+        Trạng thái đơn hàng
+        <span class="sheet-close" onclick="hideStatusSheet()">×</span>
+      </div>
+      <div class="sheet-total" id="sheetTotal"
+           style="
+       margin:12px 16px;
+       padding:10px 18px;
+       background:#ffffff;
+       border-radius:999px;
+       font-weight:600;
+       color:#e65100;
+       text-align:center;
+       box-shadow:0 6px 16px rgba(0,0,0,0.12);
+     ">
+        Tổng tiền các món: 0đ
+      </div>
+      <div class="sheet-content" id="historyContent"></div>
+    </div>
+
+    <!-- Modal thông báo chung -->
+    <div class="modal-overlay" id="notifyModal">
+      <div class="modal-box">
+        <div class="modal-head">Thông báo</div>
+        <div class="modal-body" id="notifyMessage"></div>
+        <div class="modal-foot">
+          <button class="btn-modal btn-primary" onclick="hideNotifyModal()">Đóng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal xác nhận thanh toán -->
+    <div class="modal-overlay" id="confirmPayModal">
+      <div class="modal-box">
+        <div class="modal-head">Xác nhận thanh toán</div>
+        <div class="modal-body">
+          Bạn có chắc chắn muốn thanh toán không?
+        </div>
+        <div class="modal-foot">
+          <button class="btn-modal btn-secondary" onclick="document.getElementById('confirmPayModal').classList.remove('show')">Không</button>
+          <button class="btn-modal btn-primary" onclick="proceedPayment()">Có</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal thanh toán tiến trình -->
+    <div class="modal-overlay" id="paymentModal">
+      <div class="modal-box">
+        <div class="modal-head" id="paymentTitle">Thanh toán</div>
+        <div class="modal-body" id="paymentMessage">Vui lòng đợi nhân viên ra bàn...</div>
+        <div class="modal-foot" id="paymentFoot" style="display:none;">
+          <button class="btn-modal btn-secondary" onclick="completePayment(true)">Bỏ qua</button>
+          <button class="btn-modal btn-primary" onclick="completePayment(false)">Đánh giá</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const allDishes = [
+    {name:"Ốc Hương Bơ Tỏi", price:180000, desc:"Ốc hương xào bơ tỏi thơm lừng", portion:"500g - 2 người", hot:"1.2k", rating:"4.8⭐", img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXsSUBYpGEjHsU1Coz2HpIbN7Ad_HniIO39g&s", cat:"oc"},
+    {name:"Ốc Len Xào Dừa", price:190000, desc:"Béo ngậy nước cốt dừa", portion:"500g - 2-3 người", hot:"1.5k", rating:"4.9⭐", img:"data:image/jpeg;base64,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", cat:"oc"},
+    {name:"Ốc Móng Tay Xào Me", price:160000, desc:"Chua ngọt đậm đà", portion:"450g - 2 người", hot:"980", rating:"4.7⭐", img:"https://cdn.tgdd.vn/2020/08/CookProduct/Cach-lam-oc-mong-tay-chay-toi-thom-lung-ngot-beo-cuc-ngon-30-1200x676.jpg", cat:"oc"},
+    {name:"Ốc Giác Hấp Gừng", price:200000, desc:"Thanh vị tự nhiên", portion:"600g - 3 người", hot:"850", rating:"4.6⭐", img:"https://cdn.tgdd.vn/Files/2022/01/12/1410442/cong-thuc-lam-oc-giac-xao-trung-muoi-beo-beo-dam-vi-an-ngon-het-y-202201121419309925.jpg", cat:"oc"},
+    {name:"Ngao Hấp Sả", price:150000, desc:"Thơm mùi sả", portion:"600g - 2-3 người", hot:"1.1k", rating:"4.8⭐", img:"https://i.ytimg.com/vi/fyJ59Ypi3uk/maxresdefault.jpg", cat:"ngao"},
+    {name:"Ngao Xào Bơ Tỏi", price:170000, desc:"Đậm vị béo thơm", portion:"500g - 2 người", hot:"900", rating:"4.7⭐", img:"https://media.anhp.vn/files/nganpham/NGAN_20141558709637.jpg", cat:"ngao"},
+    {name:"Ngao Xào Me", price:165000, desc:"Chua cay hấp dẫn", portion:"500g - 2 người", hot:"1.3k", rating:"4.9⭐", img:"https://cdn.zsoft.solutions/poseidon-web/app/media/Nau-an/12.2022/051222-ngao-sot-me-buffet-poseidon-2.jpg", cat:"ngao"},
+    {name:"Ngao Nướng Mỡ Hành", price:180000, desc:"Thơm béo mỡ hành", portion:"550g - 3 người", hot:"780", rating:"4.8⭐", img:"https://lh6.googleusercontent.com/n_F_n12nt113gKW5jV4qsQs19YgMBeB3_aguUj4KhcBWhflqUnGy0V0MkEb6UaBPTJnMowjqC-jQurFRDC-3cKhMWV9rfXjoQjv3yOKVHUicxkjcb7fLY9fxxhoTPkV2kOGiBztH", cat:"ngao"},
+    {name:"Chân Gà Sả Tắc", price:120000, desc:"Chua cay giòn sật", portion:"400g - 2 người", hot:"2k", rating:"4.9⭐", img:"https://monngonmoingay.com/wp-content/uploads/2019/01/chan-ga-sa-tac-500.jpg", cat:"phu"},
+    {name:"Nghêu Hấp Thái", price:170000, desc:"Cay nồng đậm vị", portion:"500g - 2-3 người", hot:"950", rating:"4.8⭐", img:"https://bizweb.dktcdn.net/thumb/grande/100/603/550/articles/ngheu-hap-thai-anh-bia.jpg?v=1759828257927", cat:"phu"},
+    {name:"Sò Lông Nướng", price:180000, desc:"Nướng mỡ hành thơm", portion:"500g - 2 người", hot:"860", rating:"4.7⭐", img:"https://file.hstatic.net/200000391061/file/428_so_huyet_nuong_72016756e86b4566a13180ebffc6efac_grande.jpg", cat:"phu"},
+    {name:"Tôm Nướng Muối Ớt", price:220000, desc:"Cay nhẹ hấp dẫn", portion:"600g - 3 người", hot:"1.4k", rating:"4.9⭐", img:"https://www.cet.edu.vn/wp-content/uploads/2018/03/lam-tom-nuong-muoi-ot.jpg", cat:"phu"},
+    {name:"Trà Đào Cam Sả", price:45000, desc:"Giải nhiệt mát lạnh", portion:"1 ly", hot:"700", rating:"4.7⭐", img:"https://www.huongnghiepaau.com/wp-content/uploads/2017/07/tra-dao-cam-sa-ngot-ngao.jpg", cat:"drink"},
+    {name:"Nước Mía Tắc", price:30000, desc:"Ngọt thanh tự nhiên", portion:"1 ly", hot:"1.1k", rating:"4.5⭐", img:"https://media.vov.vn/sites/default/files/styles/large/public/2025-08/cach_uong_nuoc_mia_tot_cho_suc_khoe_1.jpg", cat:"drink"},
+    {name:"Trà Tắc", price:35000, desc:"Chua nhẹ dễ uống", portion:"1 ly", hot:"650", rating:"4.6⭐", img:"https://cdn.tgdd.vn/2020/07/CookProductThumb/Tac+mat+ong-620x620.jpg", cat:"drink"},
+    {name:"Coca Cola", price:25000, desc:"Có gas mát lạnh", portion:"1 lon", hot:"900", rating:"4.4⭐", img:"https://product.hstatic.net/200000534989/product/dsc08341-enhanced-nr_1_e6d5d0a13c8f42c2bd7cea59e03ce199_master.jpg", cat:"drink"}
+  ];
+
+  let cart = {};
+  let orderHistory = [];
+
+  function formatMoney(n) {
+    return n.toLocaleString('vi-VN') + 'đ';
+  }
+
+  function getCurrentTime() {
+    const now = new Date();
+    return now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderAllDishes() {
+    const containers = {
+      oc: document.getElementById('ocList'),
+      ngao: document.getElementById('ngaoList'),
+      phu: document.getElementById('phuList'),
+      drink: document.getElementById('drinkList')
+    };
+
+    allDishes.forEach(dish => {
+      const card = document.createElement('div');
+      card.className = 'menu-card';
+      card.innerHTML = `
+        <img src="${dish.img}" alt="${dish.name}" onerror="this.src='https://via.placeholder.com/110?text=${encodeURIComponent(dish.name)}'">
+        <div class="menu-detail">
+          <div>
+            <div class="menu-name">${dish.name} ${dish.rating}</div>
+            <div class="menu-desc">${dish.desc}</div>
+            <div class="menu-info-row">
+              <span class="menu-portion">${dish.portion}</span>
+              <span class="menu-hot">🔥 ${dish.hot} lượt bán</span>
+            </div>
+          </div>
+          <div class="menu-bottom">
+            <div class="price">${formatMoney(dish.price)}</div>
+            <div class="qty-control">
+              <div class="qty-btn" onclick="updateQty('${dish.name}', -1, ${dish.price})">-</div>
+              <div class="qty-num" id="qty-${dish.name.replace(/\s+/g,'-')}">0</div>
+              <div class="qty-btn" onclick="updateQty('${dish.name}', 1, ${dish.price})">+</div>
+            </div>
+          </div>
+        </div>
+      `;
+      containers[dish.cat].appendChild(card);
+    });
+  }
+
+  function updateQty(name, change, price) {
+    if (!cart[name]) cart[name] = {qty: 0, price};
+    cart[name].qty = Math.max(0, cart[name].qty + change);
+    const id = `qty-${name.replace(/\s+/g,'-')}`;
+    document.getElementById(id).textContent = cart[name].qty;
+    updateCartFooter();
+  }
+
+  function updateCartFooter() {
+    let total = 0;
+    Object.values(cart).forEach(item => {
+      if (item.qty > 0) total += item.qty * item.price;
+    });
+    document.getElementById('totalValue').textContent = formatMoney(total);
+    document.getElementById('cartBar').classList.toggle('visible', total > 0);
+  }
+
+  function resetAllQty() {
+    allDishes.forEach(dish => {
+      const id = `qty-${dish.name.replace(/\s+/g,'-')}`;
+      const elem = document.getElementById(id);
+      if (elem) elem.textContent = '0';
+    });
+  }
+
+  function showOrderModal() {
+    const hasItems = Object.values(cart).some(item => item.qty > 0);
+    if (!hasItems) {
+      showNotifyModal('Giỏ hàng đang trống!');
+      return;
+    }
+
+    let html = '';
+    let grandTotal = 0;
+    Object.keys(cart).forEach(name => {
+      const item = cart[name];
+      if (item.qty > 0) {
+        const dish = allDishes.find(d => d.name === name);
+        const subtotal = item.qty * item.price;
+        grandTotal += subtotal;
+        html += `
+          <div class="ordered-item">
+            <img src="${dish ? dish.img : 'https://via.placeholder.com/70'}" alt="${name}">
+            <div class="ordered-info">
+              <div class="ordered-name">${name}</div>
+              <div class="ordered-price-qty">${formatMoney(dish.price)} × ${item.qty}</div>
+              <div class="ordered-total">${formatMoney(subtotal)}</div>
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    html += `<div class="grand-total">Tổng cộng: ${formatMoney(grandTotal)}</div>`;
+
+    document.getElementById('orderList').innerHTML = html;
+    document.getElementById('orderModal').classList.add('show');
+  }
+
+  function confirmOrder() {
+    const confirmBtn = document.getElementById('confirmOrderBtn');
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Đang gửi...';
+
+    const currentTime = getCurrentTime();
+    const items = [];
+
+    Object.keys(cart).forEach(name => {
+      const item = cart[name];
+      if (item.qty > 0) {
+        items.push({
+          dishName: name,
+          qty: item.qty,
+          price: item.price,
+          total: item.qty * item.price,
+          img: allDishes.find(d => d.name === name)?.img || 'https://via.placeholder.com/60',
+          time: currentTime,
+          status: 'Chờ xác nhận',
+          timestamp: Date.now()
+        });
+      }
+    });
+
+    orderHistory.push(...items);
+
+    showNotifyModal('Đã gọi món, vui lòng đợi bếp xác nhận.');
+
+    cart = {};
+    updateCartFooter();
+    resetAllQty();
+    document.getElementById('orderModal').classList.remove('show');
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = 'Gọi món';
+
+    items.forEach(item => simulateOrderStatus(item));
+  }
+
+  function simulateOrderStatus(item) {
+    setTimeout(() => {
+      item.status = 'Đang làm';
+      updateHistoryDisplay();
+    }, 5000);
+
+    setTimeout(() => {
+      const isCanceled = Math.random() < 0.2;
+      item.status = isCanceled ? 'Hủy' : 'Đã lên món';
+      updateHistoryDisplay();
+    }, 15000);
+  }
+
+  function calculateValidTotal() {
+    return orderHistory.reduce((sum, item) => {
+      if (item.status !== 'Hủy') return sum + item.total;
+      return sum;
+    }, 0);
+  }
+
+  function updateHistoryDisplay() {
+    let html = '';
+    orderHistory.slice().reverse().forEach(item => {
+      let statusClass = '';
+      if (item.status === 'Chờ xác nhận') statusClass = 'status-pending';
+      else if (item.status === 'Đang làm') statusClass = 'status-doing';
+      else if (item.status === 'Đã lên món') statusClass = 'status-done';
+      else if (item.status === 'Hủy') statusClass = 'status-cancel';
+
+      html += `
+        <div class="history-item">
+          <img class="history-img" src="${item.img}" alt="${item.dishName}" onerror="this.src='https://via.placeholder.com/60'">
+          <div class="history-info">
+            <div class="history-name">${item.dishName}</div>
+            <div class="history-price-qty">${formatMoney(item.price)} × ${item.qty}</div>
+            <div class="history-total">${formatMoney(item.total)}</div>
+            <div class="history-time">${item.time}</div>
+          </div>
+          <span class="history-status ${statusClass}">${item.status}</span>
+        </div>
+      `;
+    });
+
+    document.getElementById('historyContent').innerHTML = html || '<p style="text-align:center;color:#888;padding:20px;">Chưa có món nào được gọi.</p>';
+
+    const validTotal = calculateValidTotal();
+    document.getElementById('sheetTotal').textContent = `Tổng tiền các món: ${formatMoney(validTotal)}`;
+  }
+
+  function showStatusSheet() {
+    updateHistoryDisplay();
+    document.getElementById('statusSheet').classList.add('visible');
+  }
+
+  function hideStatusSheet() {
+    document.getElementById('statusSheet').classList.remove('visible');
+  }
+
+  function showNotifyModal(message) {
+    document.getElementById('notifyMessage').textContent = message;
+    document.getElementById('notifyModal').classList.add('show');
+  }
+
+  function hideNotifyModal() {
+    document.getElementById('notifyModal').classList.remove('show');
+  }
+
+
+  function goHomeOutside(){
+    window.location.href = "indexMainScreen.html";
+  }
+
+  function confirmPaymentStart() {
+    const validTotal = calculateValidTotal();
+    if (validTotal === 0) {
+      showNotifyModal('Chưa có món nào được xác nhận để thanh toán!');
+      return;
+    }
+    document.getElementById('confirmPayModal').classList.add('show');
+  }
+
+  function proceedPayment() {
+    document.getElementById('confirmPayModal').classList.remove('show');
+
+    document.getElementById('paymentTitle').textContent = 'Thanh toán';
+    document.getElementById('paymentMessage').innerHTML = `Vui lòng đợi nhân viên ra bàn...<br><br><strong>Tổng tiền: ${formatMoney(calculateValidTotal())}</strong>`;
+    document.getElementById('paymentFoot').style.display = 'none';
+    document.getElementById('paymentModal').classList.add('show');
+
+    setTimeout(() => {
+      document.getElementById('paymentMessage').textContent = 'Đang thanh toán...';
+    }, 5000);
+
+    setTimeout(() => {
+      document.getElementById('paymentTitle').textContent = 'Thanh toán hoàn tất';
+      document.getElementById('paymentMessage').innerHTML = 'Cảm ơn quý khách đã sử dụng dịch vụ!<br><br>Hy vọng quý khách hài lòng.';
+      document.getElementById('paymentFoot').style.display = 'flex';
+    }, 10000);
+  }
+
+  function completePayment(skip) {
+    document.getElementById('paymentModal').classList.remove('show');
+    const completed = orderHistory.filter(item => item.status === 'Đã lên món');
+
+    // SỬA: Lưu vào 'orderHistory' thay vì 'completedOrdersForReview'
+    localStorage.setItem('orderHistory', JSON.stringify(completed));
+
+    orderHistory = [];
+    updateHistoryDisplay();
+    resetAllQty();
+
+    if (skip) {
+      window.location.href = 'orderMenuNoCusIndex.html';
+    } else {
+      window.location.href = 'rankFoodIndex.html';
+    }
+  }
+
+  document.getElementById('orderModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('orderModal')) document.getElementById('orderModal').classList.remove('show');
+  });
+
+  document.getElementById('notifyModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('notifyModal')) hideNotifyModal();
+  });
+
+  document.getElementById('confirmPayModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('confirmPayModal')) document.getElementById('confirmPayModal').classList.remove('show');
+  });
+
+  document.getElementById('paymentModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('paymentModal')) {
+      completePayment(true);
+    }
+  });
+
+  renderAllDishes();
+</script>
+</body>
+</html>

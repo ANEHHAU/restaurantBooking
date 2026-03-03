@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ốc Xuân Vinh - Đăng nhập / Đăng ký</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { margin: 0; background: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .phone-frame { padding: 14px; border-radius: 50px; background: linear-gradient(145deg, #2a2a2a, #000); box-shadow: 0 20px 60px rgba(0,0,0,0.8); max-width: 100%; }
+        .phone { width: 402px; height: 874px; border-radius: 38px; overflow: hidden; background: #ff914d; display: flex; flex-direction: column; padding: 20px 15px; gap: 20px; }
+
+        /* === HEADER === */
+        .app-header {
+            height: 76px;
+            background: white;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+        .left { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+        .logo { width: 34px; height: 34px; object-fit: contain; }
+        .title { font-weight: 600; font-size: 19px; color: #111; }
+        .right { display: flex; align-items: center; gap: 8px; }
+        .icon-btn {
+            border: none;
+            background: #f3f3f3;
+            padding: 10px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .icon-btn:hover { background: #e7e7e7; transform: translateY(-1px); }
+        .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+        .avatar-box { position: relative; }
+        .avatar-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            min-width: 140px;
+            padding: 8px 0;
+            display: none;
+            z-index: 100;
+        }
+        .avatar-menu.show { display: block; }
+        .menu-item {
+            padding: 10px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #333;
+        }
+        .menu-item:hover { background: #f0f0f0; }
+        .logout-item {
+            color: #ff5e62;
+            border-top: 1px solid #eee;
+            margin-top: 4px;
+        }
+        /* === END HEADER === */
+
+        .auth-container {
+            flex: 1;
+            background: white;
+            border-radius: 40px;
+            padding: 32px 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            overflow-y: auto;
+        }
+        h2 { text-align: center; margin-bottom: 24px; color: #333; font-size: 22px; }
+        .input-group { margin-bottom: 18px; }
+        input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #ddd; outline: none; font-size: 16px; transition: all 0.2s; }
+        input:focus { border-color: #ff5e62; box-shadow: 0 0 0 3px rgba(255,94,98,0.2); }
+        .error { color: red; font-size: 13px; margin-bottom: 5px; display: none; }
+        button { width: 100%; padding: 14px; margin-top: 12px; border: none; border-radius: 12px; background: #ff5e62; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; transition: background 0.2s; }
+        button:hover { background: #e54e52; }
+        .switch { text-align: center; margin-top: 16px; cursor: pointer; color: #ff5e62; font-size: 14px; }
+        .switch:hover { text-decoration: underline; }
+        .hidden { display: none; }
+        .form-message { margin-top: 16px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; display: none; }
+        .form-message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        .form-message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block; }
+
+        @media (max-width: 500px) {
+            .phone { width: 320px; height: 700px; border-radius: 32px; padding: 16px 12px; }
+            .phone-frame { padding: 10px; border-radius: 40px; }
+            .app-header { height: 64px; padding: 0 16px; }
+            .title { font-size: 17px; }
+            .icon-btn { padding: 8px 12px; font-size: 13px; }
+            .auth-container { padding: 24px 18px; border-radius: 32px; }
+            h2 { font-size: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="phone-frame">
+    <div class="phone">
+
+        <!-- HEADER giống hệt file đầu -->
+        <div class="app-header">
+            <div class="left" onclick="changeScreen('index.html')">
+                <img src="logo.png" class="logo" alt="Logo" onerror="this.src='https://via.placeholder.com/34?text=Logo';">
+                <span class="title" id="headerTitle">Ốc Xuân Vinh</span>
+            </div>
+
+            <div class="right">
+                <button class="icon-btn" onclick="changeScreen('menu.html')" style="color: black;">
+                    Menu
+                </button>
+
+                <button class="icon-btn" onclick="goBooking()" style="color: black;">
+                    Đặt bàn
+                </button>
+
+                <!-- Avatar với dropdown -->
+                <div class="avatar-box">
+                    <button class="icon-btn avatar-btn" onclick="toggleAvatarMenu()">
+                        <img src="avatar.jpg" class="avatar" alt="Avatar" onerror="this.src='https://via.placeholder.com/28?text=AV';">
+                    </button>
+
+                    <div class="avatar-menu" id="avatarMenu">
+                        <div class="menu-item" onclick="goToProfile()">Xem hồ sơ</div>
+                        <div class="menu-item logout-item" onclick="logout()">Đăng xuất</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
+        <div class="auth-container">
+            <!-- LOGIN -->
+            <div id="loginBox">
+                <h2>Đăng nhập</h2>
+                <div class="input-group">
+                    <div class="error" id="loginAccountError"></div>
+                    <input type="text" id="loginAccount" placeholder="Số điện thoại hoặc Email">
+                </div>
+                <div class="input-group">
+                    <div class="error" id="loginPassError"></div>
+                    <input type="password" id="loginPass" placeholder="Mật khẩu">
+                </div>
+                <button onclick="login()">Đăng nhập</button>
+                <div class="form-message" id="loginMessage"></div>
+                <div class="switch" onclick="showRegister()">Chưa có tài khoản? Đăng ký</div>
+            </div>
+
+            <!-- REGISTER -->
+            <div id="registerBox" class="hidden">
+                <h2>Đăng ký</h2>
+                <div class="input-group">
+                    <div class="error" id="nameError"></div>
+                    <input type="text" id="regName" placeholder="Họ và tên">
+                </div>
+                <div class="input-group">
+                    <div class="error" id="phoneError"></div>
+                    <input type="text" id="regPhone" placeholder="Số điện thoại">
+                </div>
+                <div class="input-group">
+                    <div class="error" id="emailError"></div>
+                    <input type="text" id="regEmail" placeholder="Email">
+                </div>
+                <div class="input-group">
+                    <div class="error" id="passError"></div>
+                    <input type="password" id="regPass" placeholder="Mật khẩu">
+                </div>
+                <button onclick="register()">Tạo tài khoản</button>
+                <div class="form-message" id="registerMessage"></div>
+                <div class="switch" onclick="showLogin()">Đã có tài khoản? Đăng nhập</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const headerTitle = document.getElementById("headerTitle");
+
+    // Load header động (giống index.html)
+    function loadHeader() {
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        if (user && user.name) {
+            headerTitle.innerText = "Hi ! " + user.name;
+        } else {
+            headerTitle.innerText = "Ốc Xuân Vinh";
+        }
+    }
+
+    // Các hàm header giống hệt file đầu
+    function toggleAvatarMenu() {
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        if (!user) {
+            // Đã ở trang auth rồi → không redirect nữa
+            return;
+        }
+        const menu = document.getElementById("avatarMenu");
+        menu.classList.toggle("show");
+    }
+
+    document.addEventListener("click", function(e) {
+        const avatarBox = document.querySelector(".avatar-box");
+        if (!avatarBox.contains(e.target)) {
+            const menu = document.getElementById("avatarMenu");
+            if (menu) menu.classList.remove("show");
+        }
+    });
+
+    function goBooking() {
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        if (user) {
+            window.location.href = "booking.html";
+        } else {
+            // Đã ở auth → không cần redirect
+            // Có thể thêm alert nếu muốn
+        }
+    }
+
+    function goToProfile() {
+        window.location.href = "profile.html";
+    }
+
+    function logout() {
+        localStorage.removeItem("currentUser");
+        window.location.href = "index.html";
+    }
+
+    function changeScreen(url) {
+        if (!url) return;
+        window.location.href = url;
+    }
+
+    // ======================
+    // Logic form cũ giữ nguyên
+    // ======================
+    function showRegister() {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("registerBox").classList.remove("hidden");
+        hideMessage("registerMessage");
+    }
+
+    function showLogin() {
+        document.getElementById("registerBox").classList.add("hidden");
+        document.getElementById("loginBox").classList.remove("hidden");
+        hideMessage("loginMessage");
+    }
+
+    function hideMessage(id) {
+        const msg = document.getElementById(id);
+        if (msg) {
+            msg.style.display = "none";
+            msg.innerText = "";
+            msg.className = "form-message";
+        }
+    }
+
+    function showMessage(id, text, type = "success") {
+        const msg = document.getElementById(id);
+        if (msg) {
+            msg.innerText = text;
+            msg.className = "form-message " + type;
+            msg.style.display = "block";
+            setTimeout(() => hideMessage(id), 4000);
+        }
+    }
+
+    function getUsers() {
+        return JSON.parse(localStorage.getItem("users")) || [];
+    }
+
+    function saveUsers(users) {
+        localStorage.setItem("users", JSON.stringify(users));
+    }
+
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function isValidPhone(phone) {
+        return /^(0|\+84)[0-9]{9,10}$/.test(phone);
+    }
+
+    function clearErrors() {
+        document.querySelectorAll(".error").forEach(e => {
+            e.style.display = "none";
+            e.innerText = "";
+        });
+    }
+
+    function register() {
+        clearErrors();
+        hideMessage("registerMessage");
+
+        const nameError  = document.getElementById("nameError");
+        const phoneError = document.getElementById("phoneError");
+        const emailError = document.getElementById("emailError");
+        const passError  = document.getElementById("passError");
+
+        const name  = document.getElementById("regName")?.value.trim() || "";
+        const phone = document.getElementById("regPhone")?.value.trim() || "";
+        const email = document.getElementById("regEmail")?.value.trim() || "";
+        const pass  = document.getElementById("regPass")?.value || "";
+
+        if (!name || !phone || !email || !pass) {
+            showMessage("registerMessage", "Vui lòng nhập đầy đủ thông tin!", "error");
+            return;
+        }
+
+        let hasError = false;
+
+        if (name.length < 2) {
+            nameError.innerText = "Họ tên phải từ 2 ký tự trở lên";
+            nameError.style.display = "block";
+            hasError = true;
+        }
+
+        if (!isValidPhone(phone)) {
+            phoneError.innerText = "SĐT không hợp lệ (bắt đầu 0 hoặc +84, 9-10 số)";
+            phoneError.style.display = "block";
+            hasError = true;
+        }
+
+        if (!isValidEmail(email)) {
+            emailError.innerText = "Email không hợp lệ";
+            emailError.style.display = "block";
+            hasError = true;
+        }
+
+        if (pass.length < 6) {
+            passError.innerText = "Mật khẩu phải từ 6 ký tự trở lên";
+            passError.style.display = "block";
+            hasError = true;
+        }
+
+        if (hasError) {
+            showMessage("registerMessage", "Vui lòng sửa lỗi trên!", "error");
+            return;
+        }
+
+        const users = getUsers();
+        if (users.some(u => u.phone === phone || u.email === email)) {
+            showMessage("registerMessage", "Số điện thoại hoặc Email đã tồn tại!", "error");
+            return;
+        }
+
+        users.push({ name, phone, email, password: pass });
+        saveUsers(users);
+
+        showMessage("registerMessage", `Đăng ký thành công! Chào mừng ${name} 🎉 Đang chuyển đến đăng nhập...`, "success");
+        setTimeout(showLogin, 2200);
+    }
+
+    function login() {
+        clearErrors();
+        hideMessage("loginMessage");
+
+        const loginAccountError = document.getElementById("loginAccountError");
+        const loginPassError   = document.getElementById("loginPassError");
+
+        const account = document.getElementById("loginAccount")?.value.trim() || "";
+        const pass = document.getElementById("loginPass")?.value || "";
+
+        if (!account || !pass) {
+            showMessage("loginMessage", "Vui lòng nhập đầy đủ thông tin!", "error");
+            return;
+        }
+
+        const users = getUsers();
+        const user = users.find(u => u.phone === account || u.email === account);
+
+        if (!user) {
+            loginAccountError.innerText = "Tài khoản không tồn tại";
+            loginAccountError.style.display = "block";
+            showMessage("loginMessage", "Sai số điện thoại hoặc email!", "error");
+            return;
+        }
+
+        if (user.password !== pass) {
+            loginPassError.innerText = "Mật khẩu không đúng";
+            loginPassError.style.display = "block";
+            showMessage("loginMessage", "Mật khẩu sai!", "error");
+            return;
+        }
+
+        localStorage.setItem("currentUser", JSON.stringify(user));
+
+        showMessage("loginMessage", `Đăng nhập thành công! Chào ${user.name || "bạn"}! Đang chuyển hướng...`, "success");
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 2800);
+    }
+
+    // Load khi trang mở
+    window.onload = function() {
+        loadHeader();
+    };
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="vi">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
+<!--    <title>Ốc Xuân Vinh - Đăng nhập / Đăng ký</title>-->
+
+<!--    <style>-->
+<!--        * { margin: 0; padding: 0; box-sizing: border-box; }-->
+<!--        body { margin: 0; background: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }-->
+<!--        .phone-frame { padding: 14px; border-radius: 50px; background: linear-gradient(145deg, #2a2a2a, #000); box-shadow: 0 20px 60px rgba(0,0,0,0.8); max-width: 100%; }-->
+<!--        .phone { width: 402px; height: 874px; border-radius: 38px; overflow: hidden; background: #ff914d; display: flex; flex-direction: column; padding: 20px 15px; gap: 20px; }-->
+<!--        .left { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }-->
+<!--        .logo { width: 34px; height: 34px; object-fit: contain; }-->
+<!--        .title { font-weight: 600; font-size: 19px; color: #111; }-->
+<!--        .right { display: flex; align-items: center; gap: 8px; }-->
+<!--        .icon-btn { border: none; background: #f3f3f3; padding: 10px 14px; border-radius: 14px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s ease; }-->
+<!--        .icon-btn:hover { background: #e7e7e7; transform: translateY(-1px); }-->
+<!--        .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }-->
+<!--        .avatar-box { position: relative; }-->
+<!--        .avatar-menu { position: absolute; top: 50px; right: 0; background: white; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); min-width: 140px; padding: 8px 0; display: none; z-index: 100; }-->
+<!--        .avatar-menu.show { display: block; }-->
+<!--        .menu-item { padding: 10px 16px; font-size: 14px; cursor: pointer; color: #333; }-->
+<!--        .menu-item:hover { background: #f0f0f0; }-->
+<!--        .logout-item { color: #ff5e62; border-top: 1px solid #eee; margin-top: 4px; }-->
+<!--        .auth-container { flex: 1; background: white; border-radius: 24px; padding: 32px 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); overflow-y: auto; }-->
+<!--        h2 { text-align: center; margin-bottom: 24px; color: #333; font-size: 22px; }-->
+<!--        .input-group { margin-bottom: 18px; }-->
+<!--        input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #ddd; outline: none; font-size: 16px; transition: all 0.2s; }-->
+<!--        input:focus { border-color: #ff5e62; box-shadow: 0 0 0 3px rgba(255,94,98,0.2); }-->
+<!--        .error { color: red; font-size: 13px; margin-bottom: 5px; display: none; }-->
+<!--        button { width: 100%; padding: 14px; margin-top: 12px; border: none; border-radius: 12px; background: #ff5e62; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; transition: background 0.2s; }-->
+<!--        button:hover { background: #e54e52; }-->
+<!--        .switch { text-align: center; margin-top: 16px; cursor: pointer; color: #ff5e62; font-size: 14px; }-->
+<!--        .switch:hover { text-decoration: underline; }-->
+<!--        .hidden { display: none; }-->
+<!--        .form-message { margin-top: 16px; padding: 12px; border-radius: 10px; font-size: 14px; text-align: center; display: none; }-->
+<!--        .form-message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }-->
+<!--        .form-message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block; }-->
+<!--        @media (max-width: 500px) {-->
+<!--            .phone { width: 320px; height: 700px; border-radius: 32px; padding: 16px 12px; }-->
+<!--            .phone-frame { padding: 10px; border-radius: 40px; }-->
+<!--            .auth-container { padding: 24px 18px; }-->
+<!--            h2 { font-size: 20px; }-->
+<!--        }-->
+<!--    </style>-->
+<!--</head>-->
+
+<!--<body>-->
+
+<!--<div class="phone-frame">-->
+<!--    <div class="phone">-->
+
+
+
+
+
+
+
+
+
+
+<!--        &lt;!&ndash; FORM ĐĂNG NHẬP / ĐĂNG KÝ - giữ nguyên code cũ của bạn &ndash;&gt;-->
+<!--        <div class="auth-container">-->
+<!--            &lt;!&ndash; LOGIN &ndash;&gt;-->
+<!--            <div id="loginBox">-->
+<!--                <h2>Đăng nhập</h2>-->
+<!--                <div class="input-group">-->
+<!--                    <div class="error" id="loginAccountError"></div>-->
+<!--                    <input type="text" id="loginAccount" placeholder="Số điện thoại hoặc Email">-->
+<!--                </div>-->
+<!--                <div class="input-group">-->
+<!--                    <div class="error" id="loginPassError"></div>-->
+<!--                    <input type="password" id="loginPass" placeholder="Mật khẩu">-->
+<!--                </div>-->
+<!--                <button onclick="login()">Đăng nhập</button>-->
+<!--                <div class="form-message" id="loginMessage"></div>-->
+<!--                <div class="switch" onclick="showRegister()">Chưa có tài khoản? Đăng ký</div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; REGISTER &ndash;&gt;-->
+<!--            <div id="registerBox" class="hidden">-->
+<!--                <h2>Đăng ký</h2>-->
+<!--                <div class="input-group">-->
+<!--                    <div class="error" id="nameError"></div>-->
+<!--                    <input type="text" id="regName" placeholder="Họ và tên">-->
+<!--                </div>-->
+<!--                <div class="input-group">-->
+<!--                    <div class="error" id="phoneError"></div>-->
+<!--                    <input type="text" id="regPhone" placeholder="Số điện thoại">-->
+<!--                </div>-->
+<!--                <div class="input-group">-->
+<!--                    <div class="error" id="emailError"></div>-->
+<!--                    <input type="text" id="regEmail" placeholder="Email">-->
+<!--                </div>-->
+<!--                <div class="input-group">-->
+<!--                    <div class="error" id="passError"></div>-->
+<!--                    <input type="password" id="regPass" placeholder="Mật khẩu">-->
+<!--                </div>-->
+<!--                <button onclick="register()">Tạo tài khoản</button>-->
+<!--                <div class="form-message" id="registerMessage"></div>-->
+<!--                <div class="switch" onclick="showLogin()">Đã có tài khoản? Đăng nhập</div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+
+<!--<script>-->
+
+<!--    function changeScreen(url) {-->
+<!--        if (!url) return;-->
+<!--        window.location.href = url;-->
+<!--    }-->
+
+
+<!--    const avatarMenu = document.getElementById("avatarMenu");-->
+
+
+
+<!--    // Toggle dropdown avatar - copy nguyên từ index.html-->
+<!--    function toggleAvatarMenu() {-->
+<!--        const user = JSON.parse(localStorage.getItem("currentUser"));-->
+<!--        if (!user) {-->
+<!--            window.location.href = "auth.html";  // chưa login → đăng nhập-->
+<!--            return;-->
+<!--        }-->
+<!--        // Đã login → toggle menu-->
+<!--        const menu = document.getElementById("avatarMenu");-->
+<!--        menu.classList.toggle("show");-->
+<!--    }-->
+
+<!--    // Đóng dropdown khi click ra ngoài - copy nguyên từ index.html-->
+<!--    document.addEventListener("click", function(e) {-->
+<!--        const avatarBox = document.querySelector(".avatar-box");-->
+<!--        if (!avatarBox.contains(e.target)) {-->
+<!--            const menu = document.getElementById("avatarMenu");-->
+<!--            if (menu) menu.classList.remove("show");-->
+<!--        }-->
+<!--    });-->
+
+<!--    // Đặt bàn - copy nguyên từ index.html-->
+<!--    function goBooking() {-->
+<!--        const user = JSON.parse(localStorage.getItem("currentUser"));-->
+<!--        if (user) {-->
+<!--            window.location.href = "booking.html";-->
+<!--        } else {-->
+<!--            window.location.href = "auth.html";-->
+<!--        }-->
+<!--    }-->
+
+<!--    // Xem hồ sơ - copy nguyên từ index.html-->
+<!--    function goToProfile() {-->
+<!--        window.location.href = "profile.html";-->
+<!--    }-->
+
+<!--    // Đăng xuất - copy nguyên từ index.html-->
+<!--    function logout() {-->
+<!--        localStorage.removeItem("currentUser");-->
+<!--        window.location.href = "index.html";-->
+<!--    }-->
+
+<!--    // Các hàm form cũ của bạn (giữ nguyên 100%)-->
+<!--    function showRegister() {-->
+<!--        document.getElementById("loginBox").classList.add("hidden");-->
+<!--        document.getElementById("registerBox").classList.remove("hidden");-->
+<!--        hideMessage("registerMessage");-->
+<!--    }-->
+
+<!--    function showLogin() {-->
+<!--        document.getElementById("registerBox").classList.add("hidden");-->
+<!--        document.getElementById("loginBox").classList.remove("hidden");-->
+<!--        hideMessage("loginMessage");-->
+<!--    }-->
+
+<!--    function hideMessage(id) {-->
+<!--        const msg = document.getElementById(id);-->
+<!--        if (msg) {-->
+<!--            msg.style.display = "none";-->
+<!--            msg.innerText = "";-->
+<!--            msg.className = "form-message";-->
+<!--        }-->
+<!--    }-->
+
+<!--    function showMessage(id, text, type = "success") {-->
+<!--        const msg = document.getElementById(id);-->
+<!--        if (msg) {-->
+<!--            msg.innerText = text;-->
+<!--            msg.className = "form-message " + type;-->
+<!--            msg.style.display = "block";-->
+<!--            setTimeout(() => hideMessage(id), 4000);-->
+<!--        }-->
+<!--    }-->
+
+<!--    function getUsers() {-->
+<!--        return JSON.parse(localStorage.getItem("users")) || [];-->
+<!--    }-->
+
+<!--    function saveUsers(users) {-->
+<!--        localStorage.setItem("users", JSON.stringify(users));-->
+<!--    }-->
+
+<!--    function isValidEmail(email) {-->
+<!--        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);-->
+<!--    }-->
+
+<!--    function isValidPhone(phone) {-->
+<!--        return /^(0|\+84)[0-9]{9,10}$/.test(phone);-->
+<!--    }-->
+
+<!--    function clearErrors() {-->
+<!--        document.querySelectorAll(".error").forEach(e => {-->
+<!--            e.style.display = "none";-->
+<!--            e.innerText = "";-->
+<!--        });-->
+<!--    }-->
+
+<!--    function register() {-->
+<!--        clearErrors();-->
+<!--        hideMessage("registerMessage");-->
+
+<!--        const nameError  = document.getElementById("nameError");-->
+<!--        const phoneError = document.getElementById("phoneError");-->
+<!--        const emailError = document.getElementById("emailError");-->
+<!--        const passError  = document.getElementById("passError");-->
+
+<!--        const name  = document.getElementById("regName")?.value.trim() || "";-->
+<!--        const phone = document.getElementById("regPhone")?.value.trim() || "";-->
+<!--        const email = document.getElementById("regEmail")?.value.trim() || "";-->
+<!--        const pass  = document.getElementById("regPass")?.value || "";-->
+
+<!--        if (!name || !phone || !email || !pass) {-->
+<!--            showMessage("registerMessage", "Vui lòng nhập đầy đủ thông tin!", "error");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        let hasError = false;-->
+
+<!--        if (name.length < 2) {-->
+<!--            nameError.innerText = "Họ tên phải từ 2 ký tự trở lên";-->
+<!--            nameError.style.display = "block";-->
+<!--            hasError = true;-->
+<!--        }-->
+
+<!--        if (!isValidPhone(phone)) {-->
+<!--            phoneError.innerText = "SĐT không hợp lệ (bắt đầu 0 hoặc +84, 9-10 số)";-->
+<!--            phoneError.style.display = "block";-->
+<!--            hasError = true;-->
+<!--        }-->
+
+<!--        if (!isValidEmail(email)) {-->
+<!--            emailError.innerText = "Email không hợp lệ";-->
+<!--            emailError.style.display = "block";-->
+<!--            hasError = true;-->
+<!--        }-->
+
+<!--        if (pass.length < 6) {-->
+<!--            passError.innerText = "Mật khẩu phải từ 6 ký tự trở lên";-->
+<!--            passError.style.display = "block";-->
+<!--            hasError = true;-->
+<!--        }-->
+
+<!--        if (hasError) {-->
+<!--            showMessage("registerMessage", "Vui lòng sửa lỗi trên!", "error");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        const users = getUsers();-->
+<!--        if (users.some(u => u.phone === phone || u.email === email)) {-->
+<!--            showMessage("registerMessage", "Số điện thoại hoặc Email đã tồn tại!", "error");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        users.push({ name, phone, email, password: pass });-->
+<!--        saveUsers(users);-->
+
+<!--        showMessage("registerMessage", `Đăng ký thành công! Chào mừng ${name} 🎉 Đang chuyển đến đăng nhập...`, "success");-->
+<!--        setTimeout(showLogin, 2200);-->
+<!--    }-->
+
+<!--    function login() {-->
+<!--        clearErrors();-->
+<!--        hideMessage("loginMessage");-->
+
+<!--        const loginAccountError = document.getElementById("loginAccountError");-->
+<!--        const loginPassError   = document.getElementById("loginPassError");-->
+
+<!--        const account = document.getElementById("loginAccount")?.value.trim() || "";-->
+<!--        const pass = document.getElementById("loginPass")?.value || "";-->
+
+<!--        if (!account || !pass) {-->
+<!--            showMessage("loginMessage", "Vui lòng nhập đầy đủ thông tin!", "error");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        const users = getUsers();-->
+<!--        const user = users.find(u => u.phone === account || u.email === account);-->
+
+<!--        if (!user) {-->
+<!--            loginAccountError.innerText = "Tài khoản không tồn tại";-->
+<!--            loginAccountError.style.display = "block";-->
+<!--            showMessage("loginMessage", "Sai số điện thoại hoặc email!", "error");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        if (user.password !== pass) {-->
+<!--            loginPassError.innerText = "Mật khẩu không đúng";-->
+<!--            loginPassError.style.display = "block";-->
+<!--            showMessage("loginMessage", "Mật khẩu sai!", "error");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        localStorage.setItem("currentUser", JSON.stringify(user));-->
+
+<!--        showMessage("loginMessage", `Đăng nhập thành công! Chào ${user.name || "bạn"}! Đang chuyển hướng...`, "success");-->
+<!--        setTimeout(() => {-->
+<!--            window.location.href = "index.html";-->
+<!--        }, 2800);-->
+<!--    }-->
+
+<!--    // Load khi trang mở-->
+<!--    window.onload = function() {-->
+
+<!--    };-->
+
+
+<!--</script>-->
+
+<!--</body>-->
+<!--</html>-->
+
+
+
+
+
